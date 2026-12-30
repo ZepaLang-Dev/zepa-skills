@@ -40,9 +40,13 @@ No API key. No network needed for skills or checking. MIT licensed.
   Honest limit: this is the runtime's capability gate, **not an OS
   sandbox** — the child still runs as your user, so only run code you
   would run through the CLI yourself.
-- This repo is new (started 2026-12-30). Eval numbers will be published
-  from `eval/` once measured — with and without skills. Until then,
-  treat quality claims as unproven.
+- Latest release: **v0.2.0** (Linux + Windows `zepa-mcp` + skills zip;
+  unsigned, no macOS). This repo is new (started 2026-12-30).
+- Eval (20 golden tasks, `eval/RESULTS.md`): with skills, first-try
+  `zepa check` pass **19/20**, final **20/20** (17 pass / 2 partial /
+  1 fail on task verdict); without-skills baseline first-try **13/20**
+  (2026-12-31, not clean-room). Small sample — treat as a signal, not
+  proof.
 
 ## Install the skills
 
