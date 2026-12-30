@@ -1,9 +1,9 @@
 [package]
 name = "zepa-mcp"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 license = "MIT"
-description = "MCP server (stdio) for the Zepa language: check-only tools, offline docs/examples, registry search"
+description = "MCP server (stdio) for the Zepa language: check tools, untrusted-mode run, offline docs/examples, registry search"
 
 [[bin]]
 name = "zepa-mcp"
