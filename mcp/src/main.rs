@@ -1,6 +1,10 @@
 //! zepa-mcp — MCP server for the Zepa language (stdio transport).
 //!
-//! Check-only by design: there is NO run/execute tool in V1.
+//! Eight check/read tools plus `zepa_run` (V1.1): inline source only,
+//! executed by the real CLI under `ZEPA_UNTRUSTED=1` + `ZEPA_OFFLINE=1`
+//! in a fresh temp dir with a scrubbed environment and a hard timeout.
+//! That is the Zepa runtime's capability gate (filesystem/network
+//! denied), NOT an OS sandbox — the child still runs as the same user.
 //! Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout.
 //! Stdout carries protocol messages only; all logs go to stderr.
 //! Supports MCP 2026-07-28 `server/discover` (stateless) and the
@@ -24,6 +28,9 @@ const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
 const ZEPA_DOCS_VERSION: &str = "2.14.0";
 const PROTOCOL_VERSIONS: [&str; 3] = ["2026-07-28", "2025-11-25", "2025-06-18"];
 const MAX_OUTPUT_BYTES: usize = 64 * 1024;
+const RUN_DEFAULT_TIMEOUT_MS: u64 = 5_000;
+const RUN_MAX_TIMEOUT_MS: u64 = 10_000;
+const RUN_MAX_SOURCE_BYTES: usize = 256 * 1024;
 const DOCS_JSON: &str = include_str!("../data/docs.json");
 const EXAMPLES_JSON: &str = include_str!("../data/examples.json");
 const REGISTRY_JSON: &str = include_str!("../data/registry-index.json");
@@ -36,13 +43,13 @@ fn main() {
     }
     if args.iter().any(|a| a == "--help" || a == "-h") {
         eprintln!(
-            "{SERVER_NAME} {SERVER_VERSION} — MCP server for Zepa (stdio, check-only, no run tool)\n\
+            "{SERVER_NAME} {SERVER_VERSION} — MCP server for Zepa (stdio; check tools + untrusted-mode zepa_run)\n\
              Usage: zepa-mcp            # serve MCP over stdin/stdout\n\
              Env: ZEPA_BIN, ZEPA_MCP_TIMEOUT_MS, ZEPA_REGISTRY_INDEX, ZEPA_REGISTRY_URL"
         );
         return;
     }
-    eprintln!("[{SERVER_NAME}] serving MCP over stdio (check-only; no run/execute tool)");
+    eprintln!("[{SERVER_NAME}] serving MCP over stdio (9 tools; zepa_run is untrusted-mode, not an OS sandbox)");
     let stdin = std::io::stdin();
     let mut stdout = std::io::stdout().lock();
     for line in BufReader::new(stdin.lock()).lines() {
@@ -83,16 +90,18 @@ fn ok_response(id: Value, result: Value) -> Value {
 
 fn server_info() -> Value {
     json!({"name": SERVER_NAME, "version": SERVER_VERSION,
-           "title": "Zepa MCP (check-only tools, offline docs/examples, registry search)"})
+           "title": "Zepa MCP (check tools, untrusted-mode run, offline docs/examples, registry search)"})
 }
 fn capabilities() -> Value {
     json!({"tools": {"listChanged": false},
            "resources": {"listChanged": false, "subscribe": false},
            "prompts": {"listChanged": false}})
 }
-const INSTRUCTIONS: &str = "Zepa language tools. Check-only: there is no run/execute tool. \
-Never invent Zepa syntax, builtins, or packages — search docs/packages/examples first, \
-then verify code with zepa_check. Bundled docs describe Zepa v2.14.0; http_serve is v2.15+, not in v2.14.";
+const INSTRUCTIONS: &str = "Zepa language tools. Never invent Zepa syntax, builtins, or packages — \
+search docs/packages/examples first, then verify code with zepa_check. zepa_run executes inline \
+source only (no file path) under the runtime's untrusted mode: filesystem and network access are \
+denied, with a hard timeout and capped output; it is not an OS sandbox. \
+Bundled docs describe Zepa v2.14.0; http_serve is v2.15+, not in v2.14.";
 
 fn handle_request(req: &Value) -> Option<Value> {
     let id = req.get("id").cloned();
@@ -188,7 +197,12 @@ fn tool_definitions() -> Value {
         {"name": "zepa_docs_search", "description": "Search bundled offline Zepa docs (v2.14.0 snapshot): CLI, check/doctor/fmt/lint JSON, language basics, packages, Zepa Web limits.",
          "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
         {"name": "zepa_example", "description": "Return a real example program from the Zepa repo by name (hello, collections, error-handling, modules, data, tasks). Omit name to list examples.",
-         "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}}
+         "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
+        {"name": "zepa_run", "description": "Run inline Zepa source (no file path) with the real CLI in untrusted mode (ZEPA_UNTRUSTED=1, ZEPA_OFFLINE=1): filesystem and network access are denied by the runtime, cwd is a fresh temp dir, environment is scrubbed, hard timeout (default 5000ms, max 10000ms), stdout/stderr capped at 64KB. This is the runtime capability gate, not an OS sandbox. Use to verify program behavior after zepa_check is green.",
+         "inputSchema": {"type": "object", "properties": {
+             "source": {"type": "string", "description": "Inline .zp source code to run"},
+             "timeout_ms": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "Hard timeout in ms (default 5000, capped at 10000)"}},
+             "required": ["source"]}}
     ])
 }
 
@@ -247,6 +261,7 @@ fn call_tool(params: &Value) -> Result<Value, (i64, String)> {
             None => tool_error("zepa_docs_search requires arguments.query".into()),
         },
         "zepa_example" => example(arg_str("name").as_deref()),
+        "zepa_run" => zepa_run(&args),
         other => return Err((-32602, format!("Unknown tool: {other}"))),
     })
 }
@@ -285,14 +300,37 @@ struct CmdOut {
     stdout: String,
     stderr: String,
     truncated: bool,
+    timed_out: bool,
 }
 
 fn run_cmd(program: &str, args: &[&str], timeout: Duration) -> Result<CmdOut, String> {
-    let mut child = Command::new(program)
-        .args(args)
+    run_cmd_opts(program, args, timeout, None, None)
+}
+
+/// When `envs` is Some, the child environment is scrubbed to exactly
+/// those variables (plus nothing inherited).
+fn run_cmd_opts(
+    program: &str,
+    args: &[&str],
+    timeout: Duration,
+    cwd: Option<&Path>,
+    envs: Option<&[(String, String)]>,
+) -> Result<CmdOut, String> {
+    let mut cmd = Command::new(program);
+    cmd.args(args)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
+        .stderr(Stdio::piped());
+    if let Some(dir) = cwd {
+        cmd.current_dir(dir);
+    }
+    if let Some(envs) = envs {
+        cmd.env_clear();
+        for (k, v) in envs {
+            cmd.env(k, v);
+        }
+    }
+    let mut child = cmd
         .spawn()
         .map_err(|e| format!("failed to start '{program}': {e}"))?;
     let mut out_pipe = child.stdout.take();
@@ -300,11 +338,13 @@ fn run_cmd(program: &str, args: &[&str], timeout: Duration) -> Result<CmdOut, St
     let out_thread = std::thread::spawn(move || read_capped(out_pipe.as_mut()));
     let err_thread = std::thread::spawn(move || read_capped(err_pipe.as_mut()));
     let deadline = Instant::now() + timeout;
+    let mut timed_out = false;
     let status = loop {
         match child.try_wait() {
             Ok(Some(s)) => break Some(s.code().unwrap_or(-1)),
             Ok(None) => {
                 if Instant::now() >= deadline {
+                    timed_out = true;
                     let _ = child.kill();
                     let _ = child.wait();
                     break None;
@@ -321,6 +361,7 @@ fn run_cmd(program: &str, args: &[&str], timeout: Duration) -> Result<CmdOut, St
         stdout,
         stderr,
         truncated: t1 || t2,
+        timed_out,
     })
 }
 
@@ -383,6 +424,125 @@ fn cli_tool(base_args: &[&str], path: Option<&str>, path_optional: bool) -> Valu
             // A check that finds diagnostics (exit 1) is a successful tool
             // call with findings, not a tool error. Only timeouts are errors.
             tool_result(text, structured, out.status.is_none())
+        }
+    }
+}
+
+/// Fresh temp dir removed on drop, including on timeout/error paths.
+struct TempDir(PathBuf);
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+fn fresh_temp_dir() -> Result<TempDir, String> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static COUNTER: AtomicU64 = AtomicU64::new(0);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    for _ in 0..100 {
+        let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!(
+            "zepa-mcp-run-{}-{nanos}-{n}",
+            std::process::id()
+        ));
+        match std::fs::create_dir(&dir) {
+            Ok(()) => return Ok(TempDir(dir)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(e) => return Err(format!("cannot create temp dir: {e}")),
+        }
+    }
+    Err("cannot create a unique temp dir".to_string())
+}
+
+/// `zepa_run`: inline source only — there is deliberately no path
+/// argument, so a caller cannot point the runner at a file on disk.
+/// The child runs under the runtime's untrusted capability gate
+/// (filesystem/network denied), offline, cwd = fresh temp dir,
+/// environment scrubbed to PATH (for CLI lookup/helpers) plus the two
+/// gate variables, hard timeout kill, 64KB output caps. This is not
+/// an OS sandbox: the child still runs as the same user.
+fn zepa_run(args: &Value) -> Value {
+    if args.get("path").is_some() {
+        return tool_error(
+            "zepa_run takes inline arguments.source only; there is no path argument".into(),
+        );
+    }
+    let Some(source) = args.get("source").and_then(Value::as_str) else {
+        return tool_error("zepa_run requires arguments.source (inline .zp code)".into());
+    };
+    if source.len() > RUN_MAX_SOURCE_BYTES {
+        return tool_error(format!(
+            "zepa_run source is {} bytes; the limit is {RUN_MAX_SOURCE_BYTES} bytes",
+            source.len()
+        ));
+    }
+    let timeout_ms = match args.get("timeout_ms") {
+        None => RUN_DEFAULT_TIMEOUT_MS,
+        Some(v) => match v.as_u64().or_else(|| v.as_f64().map(|f| f as u64)) {
+            Some(ms) => ms.clamp(1, RUN_MAX_TIMEOUT_MS),
+            None => return tool_error("zepa_run arguments.timeout_ms must be a number".into()),
+        },
+    };
+    let dir = match fresh_temp_dir() {
+        Ok(d) => d,
+        Err(e) => return tool_error(e),
+    };
+    let file = dir.0.join("main.zp");
+    if let Err(e) = std::fs::write(&file, source) {
+        return tool_error(format!("cannot write temp source file: {e}"));
+    }
+    let bin = std::env::var("ZEPA_BIN").unwrap_or_else(|_| "zepa".to_string());
+    let mut envs: Vec<(String, String)> = Vec::new();
+    if let Ok(path) = std::env::var("PATH") {
+        envs.push(("PATH".to_string(), path));
+    }
+    envs.push(("ZEPA_UNTRUSTED".to_string(), "1".to_string()));
+    envs.push(("ZEPA_OFFLINE".to_string(), "1".to_string()));
+    let file_arg = file.to_string_lossy().into_owned();
+    let out = run_cmd_opts(
+        &bin,
+        &["run", &file_arg],
+        Duration::from_millis(timeout_ms),
+        Some(&dir.0),
+        Some(&envs),
+    );
+    // Temp dir (and anything the program somehow created in it) is
+    // removed here, before returning, on every path.
+    drop(dir);
+    match out {
+        Err(e) => tool_error(format!(
+            "{e}. The zepa CLI was not found — install Zepa v{ZEPA_DOCS_VERSION}+ and put `zepa` on PATH, or set ZEPA_BIN to its full path."
+        )),
+        Ok(out) => {
+            let ok = out.status == Some(0) && !out.timed_out;
+            let mut text = out.stdout.clone();
+            if !out.stderr.is_empty() {
+                if !text.is_empty() && !text.ends_with('\n') {
+                    text.push('\n');
+                }
+                text.push_str(&out.stderr);
+            }
+            if out.timed_out {
+                text.push_str(&format!(
+                    "\n[zepa_run timed out after {timeout_ms}ms and was killed]"
+                ));
+            }
+            if out.truncated {
+                text.push_str(&format!("\n[output truncated at {MAX_OUTPUT_BYTES} bytes]"));
+            }
+            let structured = json!({
+                "ok": ok, "exit_code": out.status,
+                "stdout": out.stdout, "stderr": out.stderr,
+                "truncated": out.truncated, "timed_out": out.timed_out
+            });
+            // A program that errors (exit 1, e.g. untrusted-mode denial)
+            // is a successful tool call with a failing program, like a
+            // check with diagnostics. Only a timeout is a tool error.
+            tool_result(text, structured, out.timed_out)
         }
     }
 }
@@ -703,18 +863,131 @@ mod tests {
     }
 
     #[test]
-    fn tools_list_has_no_run_tool() {
+    fn tools_list_has_nine_tools_incl_sandboxed_run() {
         let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}));
-        let names: Vec<&str> = r["result"]["tools"]
-            .as_array()
+        let tools = r["result"]["tools"].as_array().unwrap();
+        let names: Vec<&str> = tools.iter().filter_map(|t| t["name"].as_str()).collect();
+        assert_eq!(names.len(), 9);
+        assert!(names.contains(&"zepa_run"));
+        // Inline source only: the run schema must not accept a path.
+        let run = tools.iter().find(|t| t["name"] == "zepa_run").unwrap();
+        assert_eq!(run["inputSchema"]["required"], json!(["source"]));
+        assert!(run["inputSchema"]["properties"].get("path").is_none());
+        assert_eq!(
+            run["inputSchema"]["properties"]["timeout_ms"]["maximum"],
+            10000
+        );
+    }
+
+    /// Tests that touch ZEPA_BIN must not race each other.
+    static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    /// Real zepa binary for run tests: ZEPA_BIN if it points at a real
+    /// file, else `zepa` on PATH, else None (CI has no zepa binary;
+    /// those tests then skip loudly instead of faking a pass).
+    fn zepa_bin_for_tests() -> Option<String> {
+        if let Ok(bin) = std::env::var("ZEPA_BIN") {
+            return Path::new(&bin).is_file().then_some(bin);
+        }
+        let path = std::env::var_os("PATH")?;
+        for dir in std::env::split_paths(&path) {
+            for name in ["zepa", "zepa.exe"] {
+                let cand = dir.join(name);
+                if cand.is_file() {
+                    return Some(cand.to_string_lossy().into_owned());
+                }
+            }
+        }
+        None
+    }
+
+    fn run_tool(source: &str, timeout_ms: Option<u64>) -> Option<Value> {
+        let bin = zepa_bin_for_tests()?;
+        std::env::set_var("ZEPA_BIN", &bin);
+        let mut arguments = json!({"source": source});
+        if let Some(ms) = timeout_ms {
+            arguments["timeout_ms"] = json!(ms);
+        }
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
+            "params":{"name":"zepa_run","arguments":arguments}}));
+        Some(r["result"].clone())
+    }
+
+    #[test]
+    fn run_hello_ok() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let Some(r) = run_tool("say \"Hello, Zepa\"\n", None) else {
+            eprintln!("SKIP run_hello_ok: no zepa binary (set ZEPA_BIN)");
+            return;
+        };
+        assert_eq!(r["isError"], false);
+        let s = &r["structuredContent"];
+        assert_eq!(s["ok"], true);
+        assert_eq!(s["exit_code"], 0);
+        assert!(s["stdout"].as_str().unwrap().contains("Hello, Zepa"));
+        assert_eq!(s["timed_out"], false);
+        assert_eq!(s["truncated"], false);
+    }
+
+    #[test]
+    fn run_filesystem_write_denied_untrusted() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        // Absolute target inside a test-owned dir: if untrusted mode
+        // failed to deny the write, the file would survive the run
+        // (it is outside the runner's temp cwd) and fail this test.
+        let dir = fresh_temp_dir().unwrap();
+        let target = dir.0.join("pwned.txt");
+        let target_src = target.to_string_lossy().replace('\\', "/");
+        let source = format!("write_lines(\"{target_src}\", [\"x\"])\nsay \"wrote\"\n");
+        let Some(r) = run_tool(&source, None) else {
+            eprintln!("SKIP run_filesystem_write_denied_untrusted: no zepa binary (set ZEPA_BIN)");
+            return;
+        };
+        let s = &r["structuredContent"];
+        assert_eq!(s["ok"], false);
+        assert_ne!(s["exit_code"], 0);
+        assert!(
+            s["stderr"]
+                .as_str()
+                .unwrap()
+                .contains("filesystem access is disabled in untrusted mode"),
+            "stderr was: {}",
+            s["stderr"]
+        );
+        assert!(!target.exists(), "untrusted run created {target:?}");
+    }
+
+    #[test]
+    fn run_timeout_kills_long_sleep() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let started = Instant::now();
+        let Some(r) = run_tool("sleep(60000)\nsay \"done\"\n", Some(300)) else {
+            eprintln!("SKIP run_timeout_kills_long_sleep: no zepa binary (set ZEPA_BIN)");
+            return;
+        };
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "timeout kill took {:?}",
+            started.elapsed()
+        );
+        assert_eq!(r["isError"], true);
+        let s = &r["structuredContent"];
+        assert_eq!(s["ok"], false);
+        assert_eq!(s["timed_out"], true);
+        assert!(s["exit_code"].is_null());
+        assert!(!s["stdout"].as_str().unwrap().contains("done"));
+    }
+
+    #[test]
+    fn run_rejects_path_and_missing_source() {
+        let r = zepa_run(&json!({"path": "main.zp"}));
+        assert_eq!(r["isError"], true);
+        assert!(r["content"][0]["text"]
+            .as_str()
             .unwrap()
-            .iter()
-            .filter_map(|t| t["name"].as_str())
-            .collect();
-        assert_eq!(names.len(), 8);
-        assert!(!names
-            .iter()
-            .any(|n| n.contains("run") || n.contains("exec")));
+            .contains("no path argument"));
+        let r = zepa_run(&json!({}));
+        assert_eq!(r["isError"], true);
     }
 
     #[test]
@@ -775,6 +1048,8 @@ mod tests {
 
     #[test]
     fn missing_cli_is_clear_error() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let previous = std::env::var("ZEPA_BIN").ok();
         std::env::set_var("ZEPA_BIN", "/nonexistent/zepa-xyz");
         let r = cli_tool(&["check", "--json"], Some("main.zp"), false);
         assert_eq!(r["isError"], true);
@@ -782,6 +1057,9 @@ mod tests {
             .as_str()
             .unwrap()
             .contains("ZEPA_BIN"));
-        std::env::remove_var("ZEPA_BIN");
+        match previous {
+            Some(v) => std::env::set_var("ZEPA_BIN", v),
+            None => std::env::remove_var("ZEPA_BIN"),
+        }
     }
 }
