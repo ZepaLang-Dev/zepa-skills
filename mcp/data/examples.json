@@ -1,0 +1,36 @@
+{
+  "zepa_version": "2.14.0",
+  "note": "Curated from hidecard/zepa examples/ at v2.14 line; http_serve example excluded (v2.15).",
+  "examples": [
+    {
+      "name": "hello",
+      "file": "hello.zp",
+      "source": "# Basic Zepa program\nlet name = \"Zepa\"\nsay \"Hello, \" + name\n\nfor item in [\"web\", \"ai\", \"iot\"]:\n    say item\n"
+    },
+    {
+      "name": "collections",
+      "file": "collections.zp",
+      "source": "# Collections example\nlet numbers = [1, 2, 3, 4, 5]\nlet doubled = []\nfor n in numbers:\n    doubled = append(doubled, n * 2)\nsay doubled\n\nlet scores = {\"alice\": 90, \"bob\": 85}\nsay scores[\"alice\"]\n"
+    },
+    {
+      "name": "error-handling",
+      "file": "error_handling.zp",
+      "source": "# Error handling example\nfn divide(a: number, b: number) -> text:\n    if b == 0:\n        return \"error: division by zero\"\n    return str(a / b)\n\nlet result = divide(10, 2)\nsay \"Result: \" + result\n\nlet bad = divide(10, 0)\nsay \"Error: \" + bad\n"
+    },
+    {
+      "name": "modules",
+      "file": "modules.zp",
+      "source": "# Modules example\nmodule greetings\n\nfn hello(name: text) -> text:\n    return \"Hello, \" + name\n\nsay \"Module 'greetings' declared with fn hello\"\n"
+    },
+    {
+      "name": "data",
+      "file": "data.zp",
+      "source": "let profile = {\"name\": \"Zepa\", \"targets\": [\"web\", \"mobile\", \"ai\", \"iot\"]}\n\nlet encoded = json(profile)\nwrite_text(\"profile.json\", encoded)\n\nlet restored = from_json(read_text(\"profile.json\"))\nassert(type(restored) == \"map\", \"profile must decode to a map\")\nsay restored[\"name\"]\nsay join(restored[\"targets\"], \", \")\n"
+    },
+    {
+      "name": "tasks",
+      "file": "tasks.zp",
+      "source": "fn completed_count(tasks):\n    let total = 0\n    for task in tasks:\n        if task[\"done\"]:\n            total = total + 1\n    return total\n\nlet tasks = [{\"title\": \"learn syntax\", \"done\": true}, {\"title\": \"write a program\", \"done\": true}, {\"title\": \"build a project\", \"done\": false}]\n\nlet completed = completed_count(tasks)\nlet summary = {\"total\": len(tasks), \"completed\": completed, \"remaining\": len(tasks) - completed}\n\nassert(summary[\"total\"] > 0, \"task list must not be empty\")\nsay json(summary)\n"
+    }
+  ]
+}

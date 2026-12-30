@@ -1,0 +1,1588 @@
+{
+  "generated": "2026-12-29T00:00:00Z",
+  "packages": [
+    {
+      "checksum": "58f715946d39bd30189b76b92f31e0b472c9f3527c04585f19d15373ba76e89f",
+      "dependencies": {},
+      "description": "AI helpers: token estimate, text chunking, chat messages, embedding cosine/top-k (integer permille).",
+      "keywords": [
+        "ai",
+        "llm",
+        "embeddings",
+        "prompt"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "ai",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/ai/0.1.0/ai-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "6c4522fcd80472be0f2bd4c2f3c3d2574cd31e1eeb3eb4bd4ab24fcdaef92cd7",
+      "dependencies": {},
+      "description": "Android helpers: dp/px, version code, permission names, deep links, FCM payload.",
+      "keywords": [
+        "android",
+        "mobile",
+        "fcm",
+        "deep-link"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "android",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/android/0.1.0/android-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "8c2418623d69f595146048368bd1515014053f5965a6c2c9ccac9200b32085b1",
+      "dependencies": {},
+      "description": "Auth helpers: password policy, salted iterated hash, session tokens, RBAC checks, lockout decision.",
+      "keywords": [
+        "auth",
+        "security",
+        "session",
+        "rbac"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "auth",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/auth/0.1.0/auth-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "cdafb6a5608d9be6606520d99a818de7fd0d24ab3ae678081ff625b8de28a32b",
+      "dependencies": {},
+      "description": "BLE helpers: advertising AD structure encode/parse as hex, UUID validation, service data.",
+      "keywords": [
+        "ble",
+        "bluetooth",
+        "iot",
+        "embedded"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "ble",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/ble/0.1.0/ble-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "1464cccec4b2e1276e7b985954917b6e744814f38cb059e4cec5ce783345f481",
+      "dependencies": {},
+      "description": "LRU cache as pure data: get/put/evict, capacity bound.",
+      "keywords": [
+        "cache",
+        "data"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "cache",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/cache/0.1.0/cache-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "ff8f9617f9db3acfbb07bfddbb7b80b21bc22302903c144ad4c9b54ea44cbe49",
+      "dependencies": {},
+      "description": "CLI argument parsing over a list: flags, values, positionals, help.",
+      "keywords": [
+        "cli",
+        "args"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "cli",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/cli/0.1.0/cli-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "c6ffd69f670d2f5f19e047db228f528e8bf8013e4ddf5ba58f49cce7fd88a96a",
+      "dependencies": {},
+      "description": "List/map/set helpers: sort, unique, chunk, zip, pick/omit, set operations.",
+      "keywords": [
+        "collections",
+        "list",
+        "map",
+        "set"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "collections",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/collections/0.1.0/collections-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "1c5e0f74fb976d5fbc239a8ecf5ea6c1d70c80ca0faeac9262c166a7b7de3e0a",
+      "dependencies": {},
+      "description": "Hex/RGB color helpers: parse, format, mix, lighten/darken, luminance.",
+      "keywords": [
+        "color",
+        "ui"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "color",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/color/0.1.0/color-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "9b04192d34105aed54dcdd10b5d1af9de85c5489b30870f3de07edd103236cee",
+      "dependencies": {},
+      "description": "Cookie header parse/build and Set-Cookie builder.",
+      "keywords": [
+        "cookies",
+        "http",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "cookies",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/cookies/0.1.0/cookies-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "f4d3c4f7aa405d7e15fe92e193ef0113452e4af9e850ec508529ecd0ad5417ae",
+      "dependencies": {},
+      "description": "CORS helpers: origin policy check, response headers, preflight validation. Fail-closed by default.",
+      "keywords": [
+        "cors",
+        "http",
+        "web",
+        "security"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "cors",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/cors/0.1.0/cors-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "57827300c95639fdee8d80903bfae90ef5e3f7daa3c2da65a9bbf281c037f403",
+      "dependencies": {},
+      "description": "Cron expression parse/match/next minute (5 fields).",
+      "keywords": [
+        "cron",
+        "schedule"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "cron",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/cron/0.1.0/cron-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "463be3cf1e45d189ef3916f32c5e219291c2b4f6e38ba60a12af41ced3b86b00",
+      "dependencies": {},
+      "description": "RFC 4180 CSV parse/write, header maps, quoted cells. Text in, rows out.",
+      "keywords": [
+        "csv",
+        "data"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "csv",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/csv/0.1.0/csv-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "0a68bd0e4513d88b3e03aa6b1e726060f8eee117812141db31dde050c41edcb7",
+      "dependencies": {},
+      "description": "Dataset helpers: schema validation, deterministic split, dedupe, JSONL encode/decode, label counts.",
+      "keywords": [
+        "dataset",
+        "data",
+        "ml",
+        "jsonl"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "dataset",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/dataset/0.1.0/dataset-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "dc6578b475649b11a6e69f20d5d9e81022c50e49e2009f18d512c3041ec479cb",
+      "dependencies": {},
+      "description": "UTC date/time: ISO-8601 parse/format, civil parts, add/diff, durations.",
+      "keywords": [
+        "datetime",
+        "time",
+        "iso8601"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "datetime",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/datetime/0.1.0/datetime-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "cd6f9b7909b3577b51e226571a7493c71116d05917d91beabf8314a7d820faee",
+      "dependencies": {},
+      "description": "Line diff (LCS): unified-style output and similarity permille.",
+      "keywords": [
+        "diff",
+        "text"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "diff",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/diff/0.1.0/diff-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "73c9a0e56fcb43eef25f8326871d835b5a1d2b2a664d4205647d81b627c6a6f9",
+      "dependencies": {},
+      "description": "Encoding/hash helpers: hex, base64url, SHA-256, HMAC, deterministic UUID.",
+      "keywords": [
+        "encoding",
+        "hex",
+        "base64",
+        "hash",
+        "uuid"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "encoding",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/encoding/0.1.0/encoding-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "11fabdf04d615a9fb8066efc3e6045329a4e2faf8bdf62ed73db8c0bea0ecf96",
+      "dependencies": {},
+      "description": "Typed environment config: require, int/bool/list getters, .env text parse.",
+      "keywords": [
+        "env",
+        "config"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "env",
+      "official": true,
+      "permissions": [
+        "env"
+      ],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/env/0.1.0/env-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "304dbf17f5fd3de92d084b6a4c5b4a781eb762615fcaa37c917f040684a060f9",
+      "dependencies": {},
+      "description": "Faker helpers: deterministic seeded fake names (incl. Myanmar), email, city, company, uuid, numbers.",
+      "keywords": [
+        "faker",
+        "testing",
+        "data",
+        "seed"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "faker",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/faker/0.1.0/faker-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "7dc428e09548c97ccbdcb475ae3e72abe3b71b57a2f7a0eaf79aa90ce9a62838",
+      "dependencies": {},
+      "description": "Geo helpers in microdegrees: distance approx, bbox, midpoint.",
+      "keywords": [
+        "geo",
+        "maps"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "geo",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/geo/0.1.0/geo-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "21a623f677257a4510cf18ce55655c9f805cd992e1c5d6f9ed2dd6f8e77c8e8e",
+      "dependencies": {},
+      "description": "GeoJSON helpers: scaled-integer points/features/collections, bbox, validation.",
+      "keywords": [
+        "geojson",
+        "geo",
+        "maps",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "geojson",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/geojson/0.1.0/geojson-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "d0f42519360c579b77ba99ae339211c6c331e1048f86dbaa7ecf8ef0e16032cc",
+      "dependencies": {},
+      "description": "Glob matching: * ? and character-free patterns, match_any.",
+      "keywords": [
+        "glob",
+        "pattern",
+        "path"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "glob",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/glob/0.1.0/glob-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "5ef452db18fea6b6253f81e3cfdb2487b2913c75039d70d2ddc47d036c52ac93",
+      "dependencies": {},
+      "description": "HTTP headers: case-insensitive map, parse/encode text block.",
+      "keywords": [
+        "headers",
+        "http"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "headers",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/headers/0.1.0/headers-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "05753c61c727be043265fc10da49e6f1534e7e25273b20407ed5b85cccdd952f",
+      "dependencies": {},
+      "description": "HTML helpers: escape, builders, strip tags.",
+      "keywords": [
+        "html",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "html",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/html/0.1.0/html-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "448262ab85e304d49e6dca12f9a9fa0c6732fdf99bf7279d8e104df163e36fec",
+      "dependencies": {},
+      "description": "HTTP client helpers over http_request: get/post/JSON, query strings.",
+      "keywords": [
+        "http",
+        "client",
+        "network"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "http",
+      "official": true,
+      "permissions": [
+        "network"
+      ],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/http/0.1.0/http-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "e90f9bc4b9931a2e50c4407154bc0b21a97b75eba265349d9d9bfe266eedf5ec",
+      "dependencies": {},
+      "description": "i18n helpers: message format, plural rules EN/MM, number grouping.",
+      "keywords": [
+        "i18n",
+        "locale"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "i18n",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/i18n/0.1.0/i18n-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "b229899125bb34822f00351514cb33fb0364b0dd91660f0786b56754caded26c",
+      "dependencies": {},
+      "description": "INI config text parse/encode: sections, key=value, comments.",
+      "keywords": [
+        "ini",
+        "config"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "ini",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/ini/0.1.0/ini-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "97be470144e871bcba2a10d4f1040ea9cf6a733fe3631897548812208f5f7e07",
+      "dependencies": {},
+      "description": "iOS helpers: bundle id and version checks, Info.plist building, universal links, APNs payload.",
+      "keywords": [
+        "ios",
+        "apple",
+        "mobile",
+        "apns"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "ios",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/ios/0.1.0/ios-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "8231acbd64b625e5e196a184726fa4278afc23e61fbc9557c3d3d55ccec02ac2",
+      "dependencies": {},
+      "description": "IoT helpers: temperature x10, sensor ranges/alerts, telemetry, battery percent.",
+      "keywords": [
+        "iot",
+        "sensor",
+        "telemetry",
+        "embedded"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "iot",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/iot/0.1.0/iot-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "cbaca2c77c1a058c61dc192b0a42ce8f16a8a0cf81f181245cc9e0bad5dbd825",
+      "dependencies": {},
+      "description": "JSON helpers: safe decode, dotted path lookup, merge, pretty print.",
+      "keywords": [
+        "json",
+        "serialization"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "json",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/json/0.1.0/json-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.12.0"
+    },
+    {
+      "checksum": "04098951c55129495fb3aeb93f3323e59234d66c56495575c9dfb9c2c85eda74",
+      "dependencies": {},
+      "description": "JWT HS256 sign and verify over guest crypto builtins, fail-closed.",
+      "keywords": [
+        "jwt",
+        "auth",
+        "crypto"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "jwt",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/jwt/0.1.0/jwt-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "d1ed40d5683fbf23a2e73ee486a4300557bb3f817169d87f7f1256256853c6b3",
+      "dependencies": {},
+      "description": "Leveled structured logging in text and JSON lines, no permissions.",
+      "keywords": [
+        "logging"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "log",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/log/0.1.0/log-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.12.0"
+    },
+    {
+      "checksum": "20576ef8e1eaac77f5f49d7ee65633fb536a29f50ae59225cd7e1d4d1ab359fd",
+      "dependencies": {},
+      "description": "Markdown builders with escaping, headings/links extraction, safe HTML subset render.",
+      "keywords": [
+        "markdown",
+        "html",
+        "text"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "markdown",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/markdown/0.1.0/markdown-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "b7c3957a71db95a2616bb9157b5cd10f8d75208166b2bc0b9d35d999f1fc7365",
+      "dependencies": {},
+      "description": "Integer math: clamp, gcd/lcm, pow, prime, factorial, percent permille.",
+      "keywords": [
+        "math",
+        "numbers"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "math",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/math/0.1.0/math-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "1e92b37daa206f3acfeb8c5c99a1e33cea47dd66e921d69e385b87f3ae6beecb",
+      "dependencies": {},
+      "description": "MIME type by file extension + category checks. Text only.",
+      "keywords": [
+        "mime",
+        "http",
+        "file"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "mime",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/mime/0.1.0/mime-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "dafffb2136ac641d87f384a89249159e36a56f9666fcd660072e4b814d2c1198",
+      "dependencies": {},
+      "description": "Machine-learning metrics: accuracy/precision/recall/F1 permille, confusion, split, normalize.",
+      "keywords": [
+        "ml",
+        "machine-learning",
+        "metrics",
+        "data"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "ml",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/ml/0.1.0/ml-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "90eed55975d4bfeed1f3627a065d55d93634340b9a60e86d0f2081d70e68f529",
+      "dependencies": {},
+      "description": "Modbus helpers: CRC16, RTU read-frame building/parsing over byte lists, register decoding.",
+      "keywords": [
+        "modbus",
+        "iot",
+        "industrial",
+        "crc"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "modbus",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/modbus/0.1.0/modbus-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "4cd73cebd1486c66266480cc4712bbfaf79e80ab348bd91c2f1366ec958a14d5",
+      "dependencies": {},
+      "description": "Money in minor units: parse, grouped format, add/subtract, split.",
+      "keywords": [
+        "money",
+        "currency"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "money",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/money/0.1.0/money-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "de7f8378adfb4da7c169eee8e78231c48b07088b99ed5a66fbbdfbbb9adfb042",
+      "dependencies": {},
+      "description": "MongoDB pure builders: connection URI, filter/update documents, aggregation pipeline, index spec, BSON-ish JSON. No driver yet.",
+      "keywords": [
+        "mongodb",
+        "database"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "mongodb",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/mongodb/0.1.0/mongodb-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "21219dd07318b5f5e4af2d2e16ad0d24b00cdcc7ebf2e8bdf9739b7c813fdbeb",
+      "dependencies": {},
+      "description": "MQTT helpers: topic build/validate, +/# wildcard match, QoS, message envelope.",
+      "keywords": [
+        "mqtt",
+        "iot",
+        "messaging"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "mqtt",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/mqtt/0.1.0/mqtt-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "4b268901201314dfdf82411270e60c7e610bc04e22cb2e4f289bd6cf3bb5679e",
+      "dependencies": {},
+      "description": "MySQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet.",
+      "keywords": [
+        "mysql",
+        "database"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "mysql",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/mysql/0.1.0/mysql-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "4b4b3806207eef6b0bed4c72dfe051a3b06967a795602267504c9f07b07e6b9b",
+      "dependencies": {},
+      "description": "NLP helpers: tokenize, word frequency, top words, stopwords, simple sentiment.",
+      "keywords": [
+        "nlp",
+        "text",
+        "sentiment"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "nlp",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/nlp/0.1.0/nlp-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "bee55b938fee3d8bc44e3348c2fbd870e77112aad70e18af77d8b42880f7ad96",
+      "dependencies": {},
+      "description": "NMEA helpers: sentence checksum build/verify, field parsing, GGA/RMC position to microdegrees.",
+      "keywords": [
+        "nmea",
+        "gps",
+        "iot",
+        "marine"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "nmea",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/nmea/0.1.0/nmea-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "79aa87b4f11313d28a9ed984b35f0b33611f6c9e3ba1add0777836ca6ff0e1d4",
+      "dependencies": {},
+      "description": "OAuth helpers: authorization URL, PKCE verifier/challenge (S256), state check, token response parsing.",
+      "keywords": [
+        "oauth",
+        "auth",
+        "pkce",
+        "security"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "oauth",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/oauth/0.1.0/oauth-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "87e5bdece9489e88828d3b59b175d292f37ac06ac49bb820458f21fcc5cd9081",
+      "dependencies": {},
+      "description": "OpenAPI helpers: 3.1 spec skeleton, path/operation building, required-field validation, JSON output.",
+      "keywords": [
+        "openapi",
+        "api",
+        "rest",
+        "docs"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "openapi",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/openapi/0.1.0/openapi-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "273ff259754fc85ad4c75337b49a9e4d50bab26dac8cd87d3a9df41704039a4f",
+      "dependencies": {},
+      "description": "Pure SQL builder: models, relations, querysets, additive migrations; ? binds only.",
+      "keywords": [
+        "orm",
+        "database"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "orm",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/orm/0.1.0/orm-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "201c31caf159d0957a5a3a29de78a48d811dbb3c0e368c6597b926c43cfc771c",
+      "dependencies": {},
+      "description": "OTA helpers: update manifest validation, version compare, chunk plan, SHA-256 verify, rollback decision.",
+      "keywords": [
+        "ota",
+        "iot",
+        "update",
+        "firmware"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "ota",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/ota/0.1.0/ota-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "ba9c699f92bc8859dca5863e66fc9277bfcf2eeb4395f8dcc3e393fab72987fe",
+      "dependencies": {},
+      "description": "Pagination: page slice, meta, page window.",
+      "keywords": [
+        "pagination",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "pagination",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/pagination/0.1.0/pagination-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "10e5fbd25fe53c1532eb2afea8e4f6cdc1523b9bba8631014361735000a876eb",
+      "dependencies": {},
+      "description": "Password strength and policy checks. Generation needs CSPRNG (not included).",
+      "keywords": [
+        "password",
+        "auth",
+        "security"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "password",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/password/0.1.0/password-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "ab668fc68e06879eaf2ae21284488267fa17ea3837bf0d7804776e3e2b4351c7",
+      "dependencies": {},
+      "description": "Path text helpers: join, basename, dirname, extension, normalize. No filesystem access.",
+      "keywords": [
+        "path",
+        "filesystem"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "path",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/path/0.1.0/path-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "09b3701d4234015c6487f6229304ada27c9b3029dbccceb9b9503480b058426b",
+      "dependencies": {},
+      "description": "Myanmar phone normalize/format/operator prefix, international form.",
+      "keywords": [
+        "phone",
+        "myanmar"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "phone",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/phone/0.1.0/phone-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "949e053269fed1c903829ca56041ee5b916d03f79d0b5efb93f492ef72fcd0d5",
+      "dependencies": {},
+      "description": "PostgreSQL dialect SQL builder: DSN, placeholders, quoting, DDL, upsert. No driver yet.",
+      "keywords": [
+        "postgres",
+        "database"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "postgres",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/postgres/0.1.0/postgres-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "636ffcd46af30b685c87ce4017b4cb96183caeec3e37e705a60a2c74d541f69f",
+      "dependencies": {},
+      "description": "Prompt helpers: strict {{var}} templates, few-shot/chat building, message budget trimming.",
+      "keywords": [
+        "prompt",
+        "ai",
+        "llm",
+        "template"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "prompt",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/prompt/0.1.0/prompt-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "ec2c6b2a3a4ddd7c792d0a04cd9fb5c57d93ac9504c38ad138a6464324174a16",
+      "dependencies": {},
+      "description": "Push helpers: FCM/APNs/WebPush payload builders and token validation. Sending needs a network driver.",
+      "keywords": [
+        "push",
+        "fcm",
+        "apns",
+        "notifications"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "push",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/push/0.1.0/push-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "fa2d024955d17982fe2c7983c54856fbcc1cbbf7fa645d583c7bedb6f15a7418",
+      "dependencies": {},
+      "description": "QR payload helpers: Wi-Fi/vCard/URL/SMS/email/geo payload text and capacity estimate. Matrix rendering not included.",
+      "keywords": [
+        "qr",
+        "payload",
+        "wifi",
+        "vcard"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "qr",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/qr/0.1.0/qr-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "3b38d5134e55cc8f736adf236bf1bf5d3bd73f199696e83c495d5c23b83d622c",
+      "dependencies": {},
+      "description": "Queue and stack as pure data.",
+      "keywords": [
+        "queue",
+        "stack",
+        "data"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "queue",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/queue/0.1.0/queue-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "f029417c30de8c6e32b946f0cf3c6a5b847bfde6d18e09c589433ded4e1a2ad4",
+      "dependencies": {},
+      "description": "RAG helpers: document chunking with ids, keyword retrieval scoring (permille), cited context building.",
+      "keywords": [
+        "rag",
+        "ai",
+        "retrieval",
+        "llm"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "rag",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/rag/0.1.0/rag-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "401ec45104b34ebc782dd5e6158590abd0f188d889bf0417aacafeedbf42a726",
+      "dependencies": {},
+      "description": "Redis RESP2 protocol encode/decode and command builders. No TCP builtin yet: pure text, no socket.",
+      "keywords": [
+        "redis",
+        "database"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "redis",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/redis/0.1.0/redis-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "d22005500ab08454b3780d44f0ca354232ff992f39cda366b15447c42c101a3f",
+      "dependencies": {},
+      "description": "REST helpers: resource route table, status text, error envelope, content negotiation, pagination links.",
+      "keywords": [
+        "rest",
+        "api",
+        "http",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "rest",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/rest/0.1.0/rest-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "9f83fc4d67a1baf42d6bfdd128d70dfd6bf4f8e8401d183a24ff53d9abed5b1d",
+      "dependencies": {},
+      "description": "Retry backoff schedules: exponential, capped, deterministic jitter.",
+      "keywords": [
+        "retry",
+        "resilience"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "retry",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/retry/0.1.0/retry-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "809daad6f69d9977d4db6ec8edf2fcdb5ae285f4f11e6a03ca19e3cd6b177826",
+      "dependencies": {},
+      "description": "Path router: /users/:id pattern match and path building.",
+      "keywords": [
+        "router",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "router",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/router/0.1.0/router-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "a345249efac2d01b517ef03b3ff7bb51c642b6b1074956db15d7d88df9daf6ca",
+      "dependencies": {},
+      "description": "RSS/Atom helpers: feed and item XML building with escaping, item counting and title extraction.",
+      "keywords": [
+        "rss",
+        "atom",
+        "feed",
+        "xml"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "rss",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/rss/0.1.0/rss-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "3f5c0842b6a9fea1c9ee1f2e8c4a2edf3fe825c3ce4b70876e078ca3d36928c7",
+      "dependencies": {},
+      "description": "S3 helpers: bucket/key validation, URL building, key encoding, multipart part plan, ETag compare.",
+      "keywords": [
+        "s3",
+        "storage",
+        "aws",
+        "cloud"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "s3",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/s3/0.1.0/s3-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "84f72dc5999c96ad0bafa5a76c258211170d3614d632611e20e98aeae73dc21d",
+      "dependencies": {},
+      "description": "Semantic Versioning parse, compare, bump, and CLI-style requirements.",
+      "keywords": [
+        "semver",
+        "versioning"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "semver",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/semver/0.1.0/semver-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "5977dd22e16682db5a90f1d622c5b9b55c2a30ff4f9ac71e6df17fadf42cb2e6",
+      "dependencies": {},
+      "description": "Web SEO helpers: meta/OpenGraph tags, robots.txt, sitemap.xml, slug.",
+      "keywords": [
+        "seo",
+        "web",
+        "meta",
+        "sitemap"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "seo",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/seo/0.1.0/seo-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "d500e3aef08a324ae8ee32e2015395e87499e8908a65dea22e011804d25b3c7b",
+      "dependencies": {},
+      "description": "Slugify, slug check, unique slug.",
+      "keywords": [
+        "slug",
+        "text",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "slug",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/slug/0.1.0/slug-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "4c9ae17f31c09841e9e38b2e33f1a3e2b51319f210b7bd4347c164492210712c",
+      "dependencies": {},
+      "description": "SQLite helpers over guest db_* builtins: open, exec, query, transactions.",
+      "keywords": [
+        "sqlite",
+        "database"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "sqlite",
+      "official": true,
+      "permissions": [
+        "filesystem:write"
+      ],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/sqlite/0.1.0/sqlite-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "991dcd38b7e6663cd654e2b93af73bfc3a322433fa04da4994008e1e3bf34de0",
+      "dependencies": {},
+      "description": "Statistics over integer lists: mean, median, mode, variance, percentile.",
+      "keywords": [
+        "stats",
+        "statistics",
+        "data"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "stats",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/stats/0.1.0/stats-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "eb8f68dc6378e953183b17d79315b6423eeb031179261d200147995490af82e2",
+      "dependencies": {},
+      "description": "Tiny {{key}} template render + HTML escaping. No code execution.",
+      "keywords": [
+        "template",
+        "html"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "template",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/template/0.1.0/template-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "b4e8e41b67626206507e6b9396c9c9b69b699cedb4e5f3540c352902dde69444",
+      "dependencies": {},
+      "description": "Terminal ANSI colors/styles, strip, visible width pad.",
+      "keywords": [
+        "terminal",
+        "cli"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "terminal",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/terminal/0.1.0/terminal-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "b2314addb85e0e5a6ae0b3e264786ab0682f1abb1ce5b29f8cf5fe6b07d92ab0",
+      "dependencies": {},
+      "description": "Assertion helpers and a small case runner for Zepa tests.",
+      "keywords": [
+        "testing"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "test",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/test/0.1.0/test-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.12.0"
+    },
+    {
+      "checksum": "ad31d734231b7cf82256151d7819bca06680e4b7dba9b52b6f2e38ba273b7b33",
+      "dependencies": {},
+      "description": "Text helpers: pad, repeat, reverse, truncate, title, case conversion, wrap.",
+      "keywords": [
+        "text",
+        "string"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "text",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/text/0.1.0/text-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "50dd3c51d47570563ff517534cc310919f888b56c75d6870d8706efdf954ce0e",
+      "dependencies": {},
+      "description": "TOML subset parse/encode: sections, strings, integers, booleans, string lists.",
+      "keywords": [
+        "toml",
+        "config"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "toml",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/toml/0.1.0/toml-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "be38806cd210ebe6ba096a69fc68260fa648db310f4047919b704078966b6c7e",
+      "dependencies": {},
+      "description": "Units: bytes/duration/length format+parse, temperature permille.",
+      "keywords": [
+        "units",
+        "format"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "units",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/units/0.1.0/units-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "332887736c078eac4dd9563f9906ad278ac3e779e7f1194f3e9ec1cb318085ff",
+      "dependencies": {},
+      "description": "URL parse/build, query strings, origin. Text in, parts out, no network.",
+      "keywords": [
+        "url",
+        "query",
+        "web"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "url",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/url/0.1.0/url-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "36886976bbf459d886e302d87f42e333c6290c3df2f07bedb86c53bc97ab1aee",
+      "dependencies": {},
+      "description": "Input checks: email, URL, Myanmar mobile, slug, UUID, IPv4, required fields.",
+      "keywords": [
+        "validation",
+        "forms",
+        "input"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "validate",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/validate/0.1.0/validate-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "224490cdf1abe60bee0961b93805bb3c4218bf1bbcde87ec61f34a1caa96c957",
+      "dependencies": {},
+      "description": "Zepa Web framework core (Shape/Action/Screen): routing, ORM/migrations, admin, auth/session/CSRF, templates, forms, SPA/Inertia protocol. Dispatch core; http_serve handler pending.",
+      "keywords": [
+        "web",
+        "framework",
+        "django",
+        "laravel",
+        "orm",
+        "admin",
+        "auth",
+        "spa",
+        "inertia"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "web",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/web/0.2.0/web-0.2.0.pkg",
+      "version": "0.2.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "8e9fe3bc8e1b4ac789f8eea9bae96371726585f41eb003e84738f6617c10b6a7",
+      "dependencies": {},
+      "description": "Webhook helpers: HMAC-SHA256 sign/verify payloads, event envelope.",
+      "keywords": [
+        "webhook",
+        "web",
+        "hmac",
+        "events"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "webhook",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/webhook/0.1.0/webhook-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "342dabe84cfebd5fd831271b2c1fcf403c77d78f92533d98913c63c08e007331",
+      "dependencies": {},
+      "description": "XML subset: escape, element builder, simple parse to maps.",
+      "keywords": [
+        "xml",
+        "data"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "xml",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/xml/0.1.0/xml-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    },
+    {
+      "checksum": "6c7ffbee48295d0c8fe73aa11479b0614b62e7fa4e1cf3ff7e4662df0a0b6432",
+      "dependencies": {},
+      "description": "YAML subset parse/encode: nested maps by indent, lists, scalars.",
+      "keywords": [
+        "yaml",
+        "config"
+      ],
+      "kind": "library",
+      "license": "MIT",
+      "name": "yaml",
+      "official": true,
+      "permissions": [],
+      "repository": "https://github.com/ZepaLang-Dev/zepa-packages",
+      "source": "https://zepalang-dev.github.io/zepa-packages/packages/yaml/0.1.0/yaml-0.1.0.pkg",
+      "version": "0.1.0",
+      "yanked": false,
+      "zepa": ">=2.13.0"
+    }
+  ],
+  "schema": 1
+}
