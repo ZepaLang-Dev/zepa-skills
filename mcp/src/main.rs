@@ -1,0 +1,785 @@
+//! zepa-mcp — MCP server for the Zepa language (stdio transport).
+//!
+//! Check-only by design: there is NO run/execute tool in V1.
+//! Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout.
+//! Stdout carries protocol messages only; all logs go to stderr.
+//! Supports MCP 2026-07-28 `server/discover` (stateless) and the
+//! legacy `initialize` handshake for older clients.
+//!
+//! Env:
+//!   ZEPA_BIN               path to the zepa CLI (default: `zepa` on PATH)
+//!   ZEPA_MCP_TIMEOUT_MS    CLI subprocess timeout (default 15000)
+//!   ZEPA_REGISTRY_INDEX    path to a registry index.json file override
+//!   ZEPA_REGISTRY_URL      fetch registry index from this URL (via curl,
+//!                          falls back to the bundled snapshot on failure)
+
+use serde_json::{json, Value};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::path::{Component, Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::time::{Duration, Instant};
+
+const SERVER_NAME: &str = "zepa-mcp";
+const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
+const ZEPA_DOCS_VERSION: &str = "2.14.0";
+const PROTOCOL_VERSIONS: [&str; 3] = ["2026-07-28", "2025-11-25", "2025-06-18"];
+const MAX_OUTPUT_BYTES: usize = 64 * 1024;
+const DOCS_JSON: &str = include_str!("../data/docs.json");
+const EXAMPLES_JSON: &str = include_str!("../data/examples.json");
+const REGISTRY_JSON: &str = include_str!("../data/registry-index.json");
+
+fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.iter().any(|a| a == "--version" || a == "-V") {
+        println!("{SERVER_NAME} {SERVER_VERSION} (Zepa docs snapshot v{ZEPA_DOCS_VERSION})");
+        return;
+    }
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        eprintln!(
+            "{SERVER_NAME} {SERVER_VERSION} — MCP server for Zepa (stdio, check-only, no run tool)\n\
+             Usage: zepa-mcp            # serve MCP over stdin/stdout\n\
+             Env: ZEPA_BIN, ZEPA_MCP_TIMEOUT_MS, ZEPA_REGISTRY_INDEX, ZEPA_REGISTRY_URL"
+        );
+        return;
+    }
+    eprintln!("[{SERVER_NAME}] serving MCP over stdio (check-only; no run/execute tool)");
+    let stdin = std::io::stdin();
+    let mut stdout = std::io::stdout().lock();
+    for line in BufReader::new(stdin.lock()).lines() {
+        let line = match line {
+            Ok(l) => l,
+            Err(e) => {
+                eprintln!("[{SERVER_NAME}] stdin error: {e}");
+                break;
+            }
+        };
+        if line.trim().is_empty() {
+            continue;
+        }
+        let response = match serde_json::from_str::<Value>(&line) {
+            Ok(req) => handle_request(&req),
+            Err(e) => Some(error_response(
+                Value::Null,
+                -32700,
+                &format!("Parse error: {e}"),
+            )),
+        };
+        if let Some(resp) = response {
+            let mut out = resp.to_string();
+            out.push('\n');
+            if stdout.write_all(out.as_bytes()).is_err() || stdout.flush().is_err() {
+                break;
+            }
+        }
+    }
+}
+
+fn error_response(id: Value, code: i64, message: &str) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+}
+fn ok_response(id: Value, result: Value) -> Value {
+    json!({"jsonrpc": "2.0", "id": id, "result": result})
+}
+
+fn server_info() -> Value {
+    json!({"name": SERVER_NAME, "version": SERVER_VERSION,
+           "title": "Zepa MCP (check-only tools, offline docs/examples, registry search)"})
+}
+fn capabilities() -> Value {
+    json!({"tools": {"listChanged": false},
+           "resources": {"listChanged": false, "subscribe": false},
+           "prompts": {"listChanged": false}})
+}
+const INSTRUCTIONS: &str = "Zepa language tools. Check-only: there is no run/execute tool. \
+Never invent Zepa syntax, builtins, or packages — search docs/packages/examples first, \
+then verify code with zepa_check. Bundled docs describe Zepa v2.14.0; http_serve is v2.15+, not in v2.14.";
+
+fn handle_request(req: &Value) -> Option<Value> {
+    let id = req.get("id").cloned();
+    let method = req.get("method").and_then(Value::as_str).unwrap_or("");
+    let params = req.get("params").cloned().unwrap_or_else(|| json!({}));
+    // Notifications (no id) never get a response.
+    let id = id?;
+    let result = match method {
+        "server/discover" => ok_response(
+            id,
+            json!({
+                "supportedVersions": PROTOCOL_VERSIONS,
+                "capabilities": capabilities(),
+                "serverInfo": server_info(),
+                "instructions": INSTRUCTIONS,
+                "ttlMs": 3600000, "cacheScope": "public"
+            }),
+        ),
+        "initialize" => {
+            let requested = params
+                .get("protocolVersion")
+                .and_then(Value::as_str)
+                .unwrap_or("");
+            let version = if PROTOCOL_VERSIONS.contains(&requested) {
+                requested
+            } else {
+                "2025-06-18"
+            };
+            ok_response(
+                id,
+                json!({
+                    "protocolVersion": version,
+                    "capabilities": capabilities(),
+                    "serverInfo": server_info(),
+                    "instructions": INSTRUCTIONS
+                }),
+            )
+        }
+        "ping" => ok_response(id, json!({})),
+        "tools/list" => ok_response(
+            id,
+            json!({"tools": tool_definitions(), "ttlMs": 3600000, "cacheScope": "public"}),
+        ),
+        "tools/call" => match call_tool(&params) {
+            Ok(r) => ok_response(id, r),
+            Err((code, msg)) => error_response(id, code, &msg),
+        },
+        "resources/list" => ok_response(
+            id,
+            json!({"resources": resource_definitions(), "ttlMs": 3600000, "cacheScope": "public"}),
+        ),
+        "resources/templates/list" => ok_response(
+            id,
+            json!({"resourceTemplates": [
+            {"uriTemplate": "zepa://docs/{id}", "name": "Zepa doc page", "mimeType": "text/plain"},
+            {"uriTemplate": "zepa://examples/{name}", "name": "Verified Zepa example", "mimeType": "text/plain"}
+        ], "ttlMs": 3600000, "cacheScope": "public"}),
+        ),
+        "resources/read" => match read_resource(&params) {
+            Ok(r) => ok_response(id, r),
+            Err((code, msg)) => error_response(id, code, &msg),
+        },
+        "prompts/list" => ok_response(
+            id,
+            json!({"prompts": prompt_definitions(), "ttlMs": 3600000, "cacheScope": "public"}),
+        ),
+        "prompts/get" => match get_prompt(&params) {
+            Ok(r) => ok_response(id, r),
+            Err((code, msg)) => error_response(id, code, &msg),
+        },
+        _ => error_response(id, -32601, &format!("Method not found: {method}")),
+    };
+    Some(result)
+}
+
+// ---------------------------------------------------------------- tools
+
+fn tool_definitions() -> Value {
+    let path_prop = |desc: &str| json!({"type": "string", "description": desc});
+    json!([
+        {"name": "zepa_doctor", "description": "Check installed Zepa version/platform and project health (wraps `zepa doctor --json`). Call first to learn the installed version.",
+         "inputSchema": {"type": "object", "properties": {"path": path_prop("Project directory (default: current directory)")}}},
+        {"name": "zepa_check", "description": "Type-check a .zp file or project directory (wraps `zepa check --json`). Returns structured diagnostics. Run after every edit; never claim code is fixed without a green check.",
+         "inputSchema": {"type": "object", "properties": {"path": path_prop("Path to .zp file or project directory")}, "required": ["path"]}},
+        {"name": "zepa_fmt_check", "description": "Check formatting without modifying the file (wraps `zepa fmt --check --json`).",
+         "inputSchema": {"type": "object", "properties": {"path": path_prop("Path to .zp file")}, "required": ["path"]}},
+        {"name": "zepa_lint", "description": "Style lint a .zp file (wraps `zepa lint --json`): tabs, trailing whitespace, long lines.",
+         "inputSchema": {"type": "object", "properties": {"path": path_prop("Path to .zp file")}, "required": ["path"]}},
+        {"name": "zepa_search_packages", "description": "Search the Zepa package registry (79 official packages at v2.14) by name, description, or keyword. Only use packages found here — never invent one.",
+         "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 50}}, "required": ["query"]}},
+        {"name": "zepa_package_info", "description": "Full registry record for one package by exact name (version, description, keywords, required Zepa version).",
+         "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}},
+        {"name": "zepa_docs_search", "description": "Search bundled offline Zepa docs (v2.14.0 snapshot): CLI, check/doctor/fmt/lint JSON, language basics, packages, Zepa Web limits.",
+         "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
+        {"name": "zepa_example", "description": "Return a real example program from the Zepa repo by name (hello, collections, error-handling, modules, data, tasks). Omit name to list examples.",
+         "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}}
+    ])
+}
+
+fn tool_result(text: String, structured: Value, is_error: bool) -> Value {
+    json!({"content": [{"type": "text", "text": text}],
+           "structuredContent": structured, "isError": is_error})
+}
+fn tool_error(message: String) -> Value {
+    tool_result(
+        message.clone(),
+        json!({"ok": false, "error": message}),
+        true,
+    )
+}
+
+fn call_tool(params: &Value) -> Result<Value, (i64, String)> {
+    let name = params
+        .get("name")
+        .and_then(Value::as_str)
+        .ok_or((-32602, "tools/call requires params.name".to_string()))?;
+    let args = params
+        .get("arguments")
+        .cloned()
+        .unwrap_or_else(|| json!({}));
+    let arg_str = |key: &str| args.get(key).and_then(Value::as_str).map(str::to_string);
+    Ok(match name {
+        "zepa_doctor" => cli_tool(&["doctor", "--json"], arg_str("path").as_deref(), true),
+        "zepa_check" => match arg_str("path") {
+            Some(p) => cli_tool(&["check", "--json"], Some(&p), false),
+            None => tool_error("zepa_check requires arguments.path".into()),
+        },
+        "zepa_fmt_check" => match arg_str("path") {
+            Some(p) => cli_tool(&["fmt", "--check", "--json"], Some(&p), false),
+            None => tool_error("zepa_fmt_check requires arguments.path".into()),
+        },
+        "zepa_lint" => match arg_str("path") {
+            Some(p) => cli_tool(&["lint", "--json"], Some(&p), false),
+            None => tool_error("zepa_lint requires arguments.path".into()),
+        },
+        "zepa_search_packages" => match arg_str("query") {
+            Some(q) => search_packages(
+                &q,
+                args.get("limit")
+                    .and_then(Value::as_u64)
+                    .unwrap_or(20)
+                    .clamp(1, 50) as usize,
+            ),
+            None => tool_error("zepa_search_packages requires arguments.query".into()),
+        },
+        "zepa_package_info" => match arg_str("name") {
+            Some(n) => package_info(&n),
+            None => tool_error("zepa_package_info requires arguments.name".into()),
+        },
+        "zepa_docs_search" => match arg_str("query") {
+            Some(q) => docs_search(&q),
+            None => tool_error("zepa_docs_search requires arguments.query".into()),
+        },
+        "zepa_example" => example(arg_str("name").as_deref()),
+        other => return Err((-32602, format!("Unknown tool: {other}"))),
+    })
+}
+
+/// Resolve a tool path argument safely: relative paths must stay inside
+/// the server's working directory; absolute paths are allowed only when
+/// explicitly given as absolute.
+fn resolve_path(input: &str) -> Result<PathBuf, String> {
+    let cwd = std::env::current_dir().map_err(|e| format!("cannot determine cwd: {e}"))?;
+    let cwd = cwd.canonicalize().unwrap_or(cwd);
+    let raw = Path::new(input);
+    if raw.is_absolute() {
+        return Ok(raw.to_path_buf());
+    }
+    let mut normalized = cwd.clone();
+    for comp in raw.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                normalized.pop();
+            }
+            Component::Normal(c) => normalized.push(c),
+            _ => return Err(format!("unsupported path component in '{input}'")),
+        }
+    }
+    if normalized != cwd && !normalized.starts_with(&cwd) {
+        return Err(format!(
+            "path '{input}' escapes the working directory; pass an explicit absolute path if that is intended"
+        ));
+    }
+    Ok(normalized)
+}
+
+struct CmdOut {
+    status: Option<i32>,
+    stdout: String,
+    stderr: String,
+    truncated: bool,
+}
+
+fn run_cmd(program: &str, args: &[&str], timeout: Duration) -> Result<CmdOut, String> {
+    let mut child = Command::new(program)
+        .args(args)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("failed to start '{program}': {e}"))?;
+    let mut out_pipe = child.stdout.take();
+    let mut err_pipe = child.stderr.take();
+    let out_thread = std::thread::spawn(move || read_capped(out_pipe.as_mut()));
+    let err_thread = std::thread::spawn(move || read_capped(err_pipe.as_mut()));
+    let deadline = Instant::now() + timeout;
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(s)) => break Some(s.code().unwrap_or(-1)),
+            Ok(None) => {
+                if Instant::now() >= deadline {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                    break None;
+                }
+                std::thread::sleep(Duration::from_millis(10));
+            }
+            Err(e) => return Err(format!("waiting for '{program}' failed: {e}")),
+        }
+    };
+    let (stdout, t1) = out_thread.join().unwrap_or_default();
+    let (stderr, t2) = err_thread.join().unwrap_or_default();
+    Ok(CmdOut {
+        status,
+        stdout,
+        stderr,
+        truncated: t1 || t2,
+    })
+}
+
+fn read_capped<R: Read>(pipe: Option<&mut R>) -> (String, bool) {
+    let Some(pipe) = pipe else {
+        return (String::new(), false);
+    };
+    let mut buf = Vec::new();
+    let _ = pipe
+        .take((MAX_OUTPUT_BYTES + 1) as u64)
+        .read_to_end(&mut buf);
+    let truncated = buf.len() > MAX_OUTPUT_BYTES;
+    buf.truncate(MAX_OUTPUT_BYTES);
+    (String::from_utf8_lossy(&buf).into_owned(), truncated)
+}
+
+fn cli_timeout() -> Duration {
+    let ms = std::env::var("ZEPA_MCP_TIMEOUT_MS")
+        .ok()
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(15_000)
+        .clamp(100, 120_000);
+    Duration::from_millis(ms)
+}
+
+fn cli_tool(base_args: &[&str], path: Option<&str>, path_optional: bool) -> Value {
+    let resolved = match path {
+        Some(p) => match resolve_path(p) {
+            Ok(r) => Some(r),
+            Err(e) => return tool_error(e),
+        },
+        None if path_optional => None,
+        None => return tool_error("path argument is required".into()),
+    };
+    let bin = std::env::var("ZEPA_BIN").unwrap_or_else(|_| "zepa".to_string());
+    let mut args: Vec<String> = base_args.iter().map(|s| s.to_string()).collect();
+    if let Some(r) = &resolved {
+        args.push(r.to_string_lossy().into_owned());
+    }
+    let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    match run_cmd(&bin, &arg_refs, cli_timeout()) {
+        Err(e) => tool_error(format!(
+            "{e}. The zepa CLI was not found — install Zepa v{ZEPA_DOCS_VERSION}+ and put `zepa` on PATH, or set ZEPA_BIN to its full path."
+        )),
+        Ok(out) => {
+            let parsed: Value = serde_json::from_str(out.stdout.trim())
+                .unwrap_or_else(|_| json!({"raw_stdout": out.stdout}));
+            let ok = out.status == Some(0);
+            let mut text = if out.stdout.trim().is_empty() { out.stderr.clone() } else { out.stdout.clone() };
+            if out.status.is_none() {
+                text = format!("zepa CLI timed out after {:?} and was killed.\n{text}", cli_timeout());
+            }
+            if out.truncated {
+                text.push_str(&format!("\n[output truncated at {MAX_OUTPUT_BYTES} bytes]"));
+            }
+            let structured = json!({
+                "ok": ok, "exit_code": out.status, "command": format!("{bin} {}", args.join(" ")),
+                "result": parsed, "stderr": out.stderr, "truncated": out.truncated
+            });
+            // A check that finds diagnostics (exit 1) is a successful tool
+            // call with findings, not a tool error. Only timeouts are errors.
+            tool_result(text, structured, out.status.is_none())
+        }
+    }
+}
+
+// ------------------------------------------------------------- registry
+
+fn registry_index() -> (Value, String) {
+    if let Ok(path) = std::env::var("ZEPA_REGISTRY_INDEX") {
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            if let Ok(v) = serde_json::from_str(&text) {
+                return (v, format!("file:{path}"));
+            }
+        }
+        eprintln!("[{SERVER_NAME}] ZEPA_REGISTRY_INDEX unreadable, using bundled snapshot");
+    }
+    if let Ok(url) = std::env::var("ZEPA_REGISTRY_URL") {
+        if let Ok(out) = run_cmd(
+            "curl",
+            &["-fsSL", "--max-time", "10", &url],
+            Duration::from_secs(12),
+        ) {
+            if out.status == Some(0) {
+                if let Ok(v) = serde_json::from_str(&out.stdout) {
+                    return (v, format!("url:{url}"));
+                }
+            }
+        }
+        eprintln!("[{SERVER_NAME}] registry fetch failed (offline?), using bundled snapshot");
+    }
+    (
+        serde_json::from_str(REGISTRY_JSON).unwrap_or_else(|_| json!({"packages": []})),
+        "bundled-snapshot".to_string(),
+    )
+}
+
+fn package_summary(p: &Value) -> Value {
+    json!({
+        "name": p.get("name"), "version": p.get("version"),
+        "description": p.get("description"), "keywords": p.get("keywords"),
+        "kind": p.get("kind"), "zepa": p.get("zepa"), "official": p.get("official")
+    })
+}
+
+fn search_packages(query: &str, limit: usize) -> Value {
+    let (index, source) = registry_index();
+    let q = query.to_lowercase();
+    let packages = index
+        .get("packages")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let mut hits: Vec<Value> = packages
+        .iter()
+        .filter(|p| {
+            let hay = format!(
+                "{} {} {}",
+                p.get("name").and_then(Value::as_str).unwrap_or(""),
+                p.get("description").and_then(Value::as_str).unwrap_or(""),
+                p.get("keywords").map(|k| k.to_string()).unwrap_or_default()
+            )
+            .to_lowercase();
+            q.split_whitespace().all(|t| hay.contains(t))
+        })
+        .map(package_summary)
+        .collect();
+    let total = hits.len();
+    hits.truncate(limit);
+    let text = if hits.is_empty() {
+        format!("No packages match '{query}' in the registry ({source}). Do not invent a package; try a broader query.")
+    } else {
+        hits.iter()
+            .map(|h| {
+                format!(
+                    "{} {} — {}",
+                    h["name"].as_str().unwrap_or("?"),
+                    h["version"].as_str().unwrap_or(""),
+                    h["description"].as_str().unwrap_or("")
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    tool_result(
+        text,
+        json!({"ok": true, "source": source, "total_matches": total, "packages": hits}),
+        false,
+    )
+}
+
+fn package_info(name: &str) -> Value {
+    let (index, source) = registry_index();
+    let packages = index
+        .get("packages")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    match packages.iter().find(|p| p.get("name").and_then(Value::as_str) == Some(name)) {
+        Some(p) => tool_result(
+            serde_json::to_string_pretty(p).unwrap_or_default(),
+            json!({"ok": true, "source": source, "package": p}), false),
+        None => tool_error(format!(
+            "Package '{name}' is not in the registry ({source}). It does not exist — do not invent it. Use zepa_search_packages to find real packages."
+        )),
+    }
+}
+
+// ----------------------------------------------------------------- docs
+
+fn docs() -> Vec<Value> {
+    serde_json::from_str::<Value>(DOCS_JSON)
+        .ok()
+        .and_then(|v| v.get("docs").and_then(Value::as_array).cloned())
+        .unwrap_or_default()
+}
+fn examples() -> Vec<Value> {
+    serde_json::from_str::<Value>(EXAMPLES_JSON)
+        .ok()
+        .and_then(|v| v.get("examples").and_then(Value::as_array).cloned())
+        .unwrap_or_default()
+}
+
+fn docs_search(query: &str) -> Value {
+    let tokens: Vec<String> = query
+        .to_lowercase()
+        .split_whitespace()
+        .map(str::to_string)
+        .collect();
+    let mut scored: Vec<(usize, Value)> = docs()
+        .into_iter()
+        .map(|d| {
+            let hay = format!(
+                "{} {}",
+                d["title"].as_str().unwrap_or(""),
+                d["body"].as_str().unwrap_or("")
+            )
+            .to_lowercase();
+            let score = tokens.iter().filter(|t| hay.contains(t.as_str())).count();
+            (score, d)
+        })
+        .filter(|(s, _)| *s > 0)
+        .collect();
+    scored.sort_by(|a, b| b.0.cmp(&a.0));
+    if scored.is_empty() {
+        return tool_result(
+            format!("No bundled doc (Zepa v{ZEPA_DOCS_VERSION} snapshot) matches '{query}'. Topics: cli, check-json, doctor-fmt-lint, language-basics, packages, web-limits."),
+            json!({"ok": true, "matches": []}), false);
+    }
+    let matches: Vec<Value> = scored.into_iter().map(|(_, d)| d).collect();
+    let text = matches
+        .iter()
+        .map(|d| {
+            format!(
+                "## {} (zepa://docs/{})\n{}",
+                d["title"].as_str().unwrap_or(""),
+                d["id"].as_str().unwrap_or(""),
+                d["body"].as_str().unwrap_or("")
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    tool_result(
+        text,
+        json!({"ok": true, "zepa_version": ZEPA_DOCS_VERSION, "matches": matches}),
+        false,
+    )
+}
+
+fn example(name: Option<&str>) -> Value {
+    let all = examples();
+    let names: Vec<&str> = all.iter().filter_map(|e| e["name"].as_str()).collect();
+    match name {
+        None => tool_result(
+            format!("Examples: {}", names.join(", ")),
+            json!({"ok": true, "examples": names}),
+            false,
+        ),
+        Some(n) => match all.iter().find(|e| e["name"].as_str() == Some(n)) {
+            Some(e) => tool_result(
+                e["source"].as_str().unwrap_or("").to_string(),
+                json!({"ok": true, "example": e}),
+                false,
+            ),
+            None => tool_error(format!("No example '{n}'. Available: {}", names.join(", "))),
+        },
+    }
+}
+
+// ------------------------------------------------------------ resources
+
+fn resource_definitions() -> Value {
+    let mut out = vec![
+        json!({"uri": "zepa://packages/index", "name": "Zepa package registry index",
+                              "description": "79 official packages (bundled snapshot unless ZEPA_REGISTRY_INDEX/URL set)",
+                              "mimeType": "application/json"}),
+    ];
+    for d in docs() {
+        out.push(
+            json!({"uri": format!("zepa://docs/{}", d["id"].as_str().unwrap_or("")),
+                        "name": d["title"], "mimeType": "text/plain"}),
+        );
+    }
+    for e in examples() {
+        out.push(
+            json!({"uri": format!("zepa://examples/{}", e["name"].as_str().unwrap_or("")),
+                        "name": format!("Example: {}", e["name"].as_str().unwrap_or("")),
+                        "mimeType": "text/plain"}),
+        );
+    }
+    Value::Array(out)
+}
+
+fn read_resource(params: &Value) -> Result<Value, (i64, String)> {
+    let uri = params
+        .get("uri")
+        .and_then(Value::as_str)
+        .ok_or((-32602, "resources/read requires params.uri".to_string()))?;
+    let (mime, text) = if uri == "zepa://packages/index" {
+        let (index, _source) = registry_index();
+        ("application/json", index.to_string())
+    } else if let Some(id) = uri.strip_prefix("zepa://docs/") {
+        let d = docs()
+            .into_iter()
+            .find(|d| d["id"].as_str() == Some(id))
+            .ok_or((-32602, format!("Unknown doc resource: {uri}")))?;
+        (
+            "text/plain",
+            format!(
+                "# {}\n\n{}",
+                d["title"].as_str().unwrap_or(""),
+                d["body"].as_str().unwrap_or("")
+            ),
+        )
+    } else if let Some(name) = uri.strip_prefix("zepa://examples/") {
+        let e = examples()
+            .into_iter()
+            .find(|e| e["name"].as_str() == Some(name))
+            .ok_or((-32602, format!("Unknown example resource: {uri}")))?;
+        ("text/plain", e["source"].as_str().unwrap_or("").to_string())
+    } else {
+        return Err((-32602, format!("Unknown resource: {uri}")));
+    };
+    Ok(json!({"contents": [{"uri": uri, "mimeType": mime, "text": text}]}))
+}
+
+// -------------------------------------------------------------- prompts
+
+fn prompt_definitions() -> Value {
+    json!([
+        {"name": "new-zepa-app", "description": "Scaffold a new Zepa app the verified way",
+         "arguments": [{"name": "name", "required": true}, {"name": "kind", "required": false, "description": "cli | web | library"}]},
+        {"name": "fix-zepa-error", "description": "Fix a Zepa diagnostic using the check loop",
+         "arguments": [{"name": "error", "required": true}]},
+        {"name": "zepa-web-api", "description": "Build a Zepa Web API resource (honest v2.14 limits)",
+         "arguments": [{"name": "resource", "required": true}]}
+    ])
+}
+
+fn get_prompt(params: &Value) -> Result<Value, (i64, String)> {
+    let name = params
+        .get("name")
+        .and_then(Value::as_str)
+        .ok_or((-32602, "prompts/get requires params.name".to_string()))?;
+    let args = params
+        .get("arguments")
+        .cloned()
+        .unwrap_or_else(|| json!({}));
+    let arg = |k: &str, d: &str| args.get(k).and_then(Value::as_str).unwrap_or(d).to_string();
+    let text = match name {
+        "new-zepa-app" => format!(
+            "Create a new Zepa {} app named '{}'. Steps: 1) zepa_doctor to confirm the installed version. \
+             2) zepa_docs_search 'cli' and zepa_example 'hello' for real syntax — never invent builtins. \
+             3) Scaffold with `zepa new {}`. 4) Write code, then zepa_check + zepa_fmt_check until green. \
+             Bundled docs are Zepa v{ZEPA_DOCS_VERSION}; http_serve is v2.15+, not v2.14.",
+            arg("kind", "cli"), arg("name", "my_app"), arg("name", "my_app")),
+        "fix-zepa-error" => format!(
+            "Fix this Zepa error: {}\nLoop: run zepa_check on the file, read the diagnostic code/message/help, \
+             search zepa_docs_search for the topic, apply the smallest fix, re-run zepa_check and zepa_fmt_check. \
+             Repeat until check is green. Never claim fixed without a green check, and never invent syntax to silence an error.",
+            arg("error", "(paste diagnostic)")),
+        "zepa-web-api" => format!(
+            "Build a Zepa Web API for resource '{}'. First zepa_docs_search 'web' for honest v{ZEPA_DOCS_VERSION} limits \
+             (dispatch core in v2.14, http_serve v2.15+, SQLite runs, argon2id pending) and zepa_search_packages 'web'. \
+             Write routes/handlers using only documented syntax, then zepa_check until green. State clearly which parts \
+             cannot run yet on v2.14 instead of faking a server.",
+            arg("resource", "items")),
+        other => return Err((-32602, format!("Unknown prompt: {other}"))),
+    };
+    Ok(json!({"description": name,
+              "messages": [{"role": "user", "content": {"type": "text", "text": text}}]}))
+}
+
+// ---------------------------------------------------------------- tests
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn call(req: Value) -> Value {
+        handle_request(&req).expect("response")
+    }
+
+    #[test]
+    fn discover_and_initialize() {
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"server/discover","params":{}}));
+        assert_eq!(r["result"]["serverInfo"]["name"], "zepa-mcp");
+        assert!(r["result"]["supportedVersions"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("2026-07-28")));
+        let r = call(json!({"jsonrpc":"2.0","id":2,"method":"initialize",
+                            "params":{"protocolVersion":"2025-06-18"}}));
+        assert_eq!(r["result"]["protocolVersion"], "2025-06-18");
+        // Notification: no response.
+        assert!(
+            handle_request(&json!({"jsonrpc":"2.0","method":"notifications/initialized"}))
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn tools_list_has_no_run_tool() {
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}));
+        let names: Vec<&str> = r["result"]["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|t| t["name"].as_str())
+            .collect();
+        assert_eq!(names.len(), 8);
+        assert!(!names
+            .iter()
+            .any(|n| n.contains("run") || n.contains("exec")));
+    }
+
+    #[test]
+    fn path_escape_rejected_absolute_allowed() {
+        assert!(resolve_path("../outside.zp").is_err());
+        assert!(resolve_path("a/../../outside.zp").is_err());
+        assert!(resolve_path("main.zp").is_ok());
+        assert!(resolve_path("/tmp/main.zp").is_ok());
+    }
+
+    #[test]
+    fn packages_docs_examples() {
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
+            "params":{"name":"zepa_search_packages","arguments":{"query":"json"}}}));
+        assert_eq!(r["result"]["isError"], false);
+        assert!(
+            r["result"]["structuredContent"]["total_matches"]
+                .as_u64()
+                .unwrap()
+                >= 1
+        );
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
+            "params":{"name":"zepa_package_info","arguments":{"name":"no-such-package-xyz"}}}));
+        assert_eq!(r["result"]["isError"], true);
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
+            "params":{"name":"zepa_docs_search","arguments":{"query":"check json diagnostics"}}}));
+        assert!(r["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("ZEPA-TYPE-001"));
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
+            "params":{"name":"zepa_example","arguments":{"name":"hello"}}}));
+        assert!(r["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Hello"));
+    }
+
+    #[test]
+    fn resources_and_prompts_and_unknown() {
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"resources/read",
+                            "params":{"uri":"zepa://docs/web-limits"}}));
+        assert!(r["result"]["contents"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("v2.15"));
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"prompts/get",
+            "params":{"name":"fix-zepa-error","arguments":{"error":"ZEPA-TYPE-001"}}}));
+        assert!(r["result"]["messages"][0]["content"]["text"]
+            .as_str()
+            .unwrap()
+            .contains("zepa_check"));
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"bogus/method"}));
+        assert_eq!(r["error"]["code"], -32601);
+    }
+
+    #[test]
+    fn missing_cli_is_clear_error() {
+        std::env::set_var("ZEPA_BIN", "/nonexistent/zepa-xyz");
+        let r = cli_tool(&["check", "--json"], Some("main.zp"), false);
+        assert_eq!(r["isError"], true);
+        assert!(r["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("ZEPA_BIN"));
+        std::env::remove_var("ZEPA_BIN");
+    }
+}
