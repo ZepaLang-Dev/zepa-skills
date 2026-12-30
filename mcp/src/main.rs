@@ -722,7 +722,9 @@ mod tests {
         assert!(resolve_path("../outside.zp").is_err());
         assert!(resolve_path("a/../../outside.zp").is_err());
         assert!(resolve_path("main.zp").is_ok());
-        assert!(resolve_path("/tmp/main.zp").is_ok());
+        // Platform-true absolute path ("/tmp/..." is not absolute on Windows).
+        let abs = std::env::temp_dir().join("main.zp");
+        assert!(resolve_path(abs.to_str().unwrap()).is_ok());
     }
 
     #[test]
