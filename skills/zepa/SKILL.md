@@ -78,6 +78,11 @@ main = "main.zp"
 - Errors: prefer `result<T>` (`ok(v)`, `err(e)`, `is_ok`, `is_err`,
   `unwrap_or`, `?` propagation) and `option<T>` (`some(v)`,
   `option_none()`, `is_some`). `unwrap` only when failure is fatal.
+  Annotation trap (verified v2.14): a function returning both
+  `ok(number)` and `err("text")` must NOT be annotated
+  `-> result<number>` — the checker infers `err("...")` as
+  `result<text>` and rejects it (`ZEPA-TYPE-001`). Leave the return
+  annotation off such functions; the checker infers it.
 - JSON is explicit: `json(value)` encodes, `from_json(text)` decodes.
 - Async: `async fn`, `await`, `task_is_ready`, `task_join_timeout`.
   The scheduler is poll-budgeted — not a production worker pool.
