@@ -1,0 +1,10 @@
+fn greet(name: text = "World") -> text:
+    return "Hello, " + name
+
+fn rectangle_area(width: number, height: number = 1) -> number:
+    return width * height
+
+say greet()
+say greet("Zepa")
+say rectangle_area(8)
+say rectangle_area(8, 3)

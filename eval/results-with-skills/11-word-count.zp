@@ -1,0 +1,23 @@
+let sentence = "zepa is simple and zepa is fast and zepa is fun"
+let words = split(sentence, " ")
+
+let counts = {}
+for word in words:
+    let seen = false
+    for known in keys(counts):
+        if known == word:
+            seen = true
+    if seen:
+        counts[word] = counts[word] + 1
+    else:
+        counts[word] = 1
+
+let best_word = ""
+let best_count = 0
+for word in keys(counts):
+    if counts[word] > best_count:
+        best_word = word
+        best_count = counts[word]
+
+say best_word
+say best_count

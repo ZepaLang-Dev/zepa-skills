@@ -1,0 +1,6 @@
+let name = "Zepa"
+say "Hello, " + name
+
+let topics = ["web", "ai", "iot"]
+for topic in topics:
+    say topic

@@ -1,0 +1,5 @@
+# The invented sorting builtin does not exist in Zepa.
+# sort is the documented builtin for ordering a list.
+let numbers = [5, 2, 8, 1, 9, 3]
+let sorted_numbers = sort(numbers)
+say sorted_numbers

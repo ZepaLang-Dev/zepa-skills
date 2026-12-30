@@ -1,0 +1,10 @@
+# NOT IMPLEMENTED from the skills alone, on purpose.
+# The skills name the capability-gated SQLite builtins
+# db_open / db_exec / db_query / db_close and say SQLite is the
+# database that runs, but they document no signatures, argument
+# shapes, return values, or capability setup for them.
+# Writing CREATE TABLE / INSERT / SELECT calls here would mean
+# inventing an API, which the skills forbid. This task therefore
+# fails as a skills-coverage gap until db_* usage is documented
+# (or checked against the live docs / package source).
+say "SQLite CRUD not written: db_* signatures are not documented in the skills"

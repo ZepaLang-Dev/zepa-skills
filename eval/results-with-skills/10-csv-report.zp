@@ -1,0 +1,10 @@
+let rows = [{"item": "tea", "amount": 1500}, {"item": "bus", "amount": 1000}, {"item": "book", "amount": 8000}]
+
+let total = 0
+for row in rows:
+    total = total + row["amount"]
+    say row["item"] + ": " + str(row["amount"])
+
+let average = total / len(rows)
+say "Total: " + str(total)
+say "Average: " + str(average)

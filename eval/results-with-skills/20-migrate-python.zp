@@ -1,0 +1,5 @@
+fn greet(name: text = "World") -> text:
+    return "Hello, " + name
+
+say greet()
+say greet("Zepa")

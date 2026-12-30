@@ -1,0 +1,7 @@
+let profile = {"name": "Zepa", "role": "language"}
+
+let encoded = json(profile)
+write_text("profile.json", encoded)
+
+let restored = from_json(read_text("profile.json"))
+say restored["name"]

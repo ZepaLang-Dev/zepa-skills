@@ -1,0 +1,16 @@
+# Find and add a JSON-related package from the registry:
+#   zepa search json
+#   zepa info json
+#   zepa add json
+#   zepa lock
+#   zepa install
+#   zepa check --json .
+# The registry lists json 0.1.0 (JSON helpers). Its package-level
+# function names are not documented in the skills, so this program
+# calls only the documented core json/from_json builtins instead of
+# guessing a package API.
+let profile = {"name": "Zepa", "version": "2.14.0"}
+let encoded = json(profile)
+say encoded
+let restored = from_json(encoded)
+say restored["name"]

@@ -1,0 +1,10 @@
+# Diagnostic explained: area is declared (number, number) -> number,
+# but the original call passed "4" (text) as height. Zepa checks
+# annotations strictly and never coerces text to number, so
+# zepa check reported a type mismatch (expected number, got text).
+# Fix: pass the number 4, not the text "4". The body also had a
+# logic bug: area is width * height, not width + height.
+fn area(width: number, height: number) -> number:
+    return width * height
+
+say area(3, 4)

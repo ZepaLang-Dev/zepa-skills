@@ -1,0 +1,9 @@
+let notes = []
+notes = append(notes, "buy milk")
+notes = append(notes, "write Zepa code")
+notes = append(notes, "ship it")
+
+for i in range(len(notes)):
+    say str(i + 1) + ". " + notes[i]
+
+say "Total: " + str(len(notes))

@@ -1,0 +1,9 @@
+let tasks = [{"title": "learn syntax", "done": true}, {"title": "write a program", "done": true}, {"title": "build a project", "done": false}]
+
+let completed = 0
+for task in tasks:
+    if task["done"]:
+        completed = completed + 1
+
+let summary = {"total": len(tasks), "completed": completed, "remaining": len(tasks) - completed}
+say json(summary)

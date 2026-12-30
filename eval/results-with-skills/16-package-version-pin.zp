@@ -1,0 +1,16 @@
+# Pin a package version in zepa.toml:
+#   [package]
+#   name = "hello-app"
+#   version = "0.1.0"
+#   main = "main.zp"
+#
+#   [dependencies]
+#   json = "0.1.0"
+#
+# Then regenerate and verify the lockfile (never hand-edit it):
+#   zepa lock
+#   zepa install
+#   zepa build --locked
+# json 0.1.0 is the version listed in the registry snapshot;
+# confirm with zepa info json before pinning in a real project.
+say "Hello from a pinned Zepa project"

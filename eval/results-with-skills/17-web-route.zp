@@ -1,0 +1,14 @@
+# Zepa Web minimal route (web package 0.2.0, dispatch core).
+# Version honesty: on v2.14.0 there is no http_serve builtin, so
+# this handler is exercised through web_dispatch, not a socket.
+# Serving over HTTP with http_serve needs a post-v2.14 build
+# (master, for v2.15). Requires a project with the web package:
+#   zepa add web
+import "web"
+
+fn home(request):
+    return web_html(web_screen_render("<h1>@{title}</h1>", {"title": "Hello, Zepa"}))
+
+let routes = [web_route("GET", "/", "home", home)]
+let response = web_dispatch(routes, [], web_request("GET", "/", "", {}, ""))
+say "GET / -> " + str(response["status"])

@@ -1,0 +1,19 @@
+# No return annotation: err("...") is result<text> while ok(a / b)
+# is result<number>, and the skills document no annotation that
+# covers both, so the checker infers the return type instead.
+fn divide(a: number, b: number):
+    if b == 0:
+        return err("division by zero")
+    return ok(a / b)
+
+let good = divide(10, 2)
+if is_ok(good):
+    say unwrap_or(good, 0)
+else:
+    say "Error: division by zero"
+
+let bad = divide(10, 0)
+if is_err(bad):
+    say "Error: division by zero"
+else:
+    say unwrap_or(bad, 0)

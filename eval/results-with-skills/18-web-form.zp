@@ -1,0 +1,19 @@
+# Zepa Web form submission with validation (web package 0.2.0).
+# Version honesty: v2.14.0 is dispatch core only; http_serve is
+# master-for-v2.15, so submissions are dispatched as request maps.
+# web_form_validate is named in the skills without a signature, so
+# validation here uses web_validate_request, whose schema shape is
+# documented. Requires a project with the web package (zepa add web).
+import "web"
+
+fn submit(request):
+    let result = web_validate_request(request["body"], {"name": {"type": "text", "max_len": 120}})
+    if is_err(result):
+        return web_api_error(400, "invalid_form", "Name is required and must be text")
+    return web_html("<p>Thanks!</p>")
+
+let routes = [web_route("POST", "/submit", "submit", submit)]
+let good = web_dispatch(routes, [], web_request("POST", "/submit", "", {}, "{\"name\": \"Zepa\"}"))
+say "POST /submit (valid) -> " + str(good["status"])
+let bad = web_dispatch(routes, [], web_request("POST", "/submit", "", {}, "{\"name\": 42}"))
+say "POST /submit (invalid) -> " + str(bad["status"])
