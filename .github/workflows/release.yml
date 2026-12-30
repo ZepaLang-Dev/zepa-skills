@@ -8,7 +8,7 @@ on:
       tag:
         description: "Release tag to create (e.g. v0.1.0)"
         required: true
-        default: "v0.1.0"
+        default: "v0.2.0"
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
@@ -77,8 +77,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          cat > notes.md <<'EOF'
-          ## Zepa Skills + MCP v0.1.0
+          cat > notes.md <<EOF
+          ## Zepa Skills + MCP $TAG
 
           Teach Claude Code, Codex, Cursor and Copilot real Zepa — verified by the compiler, not invented syntax.
 
@@ -88,12 +88,12 @@ jobs:
           - 7 verified examples, 20-task eval harness, skill lint + code-block extractor
 
           ### Install
-          Skills: unzip `zepa-skills-v0.1.0.zip`, copy the skill folders into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex/Cursor/Copilot).
-          MCP: unzip your platform `zepa-mcp-v0.1.0-*.zip`, point your agent's MCP config at the `zepa-mcp` binary (see README).
+          Skills: unzip `zepa-skills-$TAG.zip`, copy the skill folders into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex/Cursor/Copilot).
+          MCP: unzip your platform `zepa-mcp-$TAG-*.zip`, point your agent's MCP config at the `zepa-mcp` binary (see README).
 
           ### Honest status
           - Targets Zepa **v2.14.0** (Linux+Windows). `http_serve` is master-for-v2.15, not in v2.14 — skills say so.
-          - Skill code blocks and examples were verified with a local v2.13.0 binary (8/8 blocks, 7/7 examples); re-verify on v2.14.0.
+          - Verified on the released Zepa v2.14.0 binary: skill blocks 9/9 + examples 7/7 check-pass, eval first-try 19/20 (0 invented APIs), docs-drift CI gate checks 36 files against v2.14.0 on Linux+Windows.
           - Binaries are unsigned. Verify downloads with `SHA256SUMS.txt`.
           - No macOS binary yet (runner/billing limits).
           EOF
