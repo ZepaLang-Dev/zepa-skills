@@ -1,0 +1,5 @@
+mcp/target/
+extracted-blocks/
+__pycache__/
+*.pyc
+.DS_Store
