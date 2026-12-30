@@ -1,0 +1,77 @@
+name: Skill request
+description: Request a new skill, or new coverage in an existing skill.
+title: "[Skill] "
+labels: ["enhancement", "skill-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New skills are a maintenance commitment and overlapping skills
+        confuse agent triggering, so scope is agreed here before anyone
+        writes one. Coverage must exist in the pinned Zepa release
+        (currently v2.14.0) — features only on master get labelled
+        version-gated, not documented as available.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What are you requesting?
+      options:
+        - A brand-new skill
+        - New coverage inside an existing skill
+        - A correction/expansion of existing coverage
+    validations:
+      required: true
+  - type: input
+    id: proposed-name
+    attributes:
+      label: Proposed skill name / existing skill
+      description: "New skill names are lowercase letters, digits and hyphens (e.g. zepa-android). For existing coverage, name the skill folder."
+      placeholder: "e.g. zepa-android, or skills/zepa-web"
+    validations:
+      required: true
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case — when should an agent load this?
+      description: The tasks/prompts that should trigger this skill, and what goes wrong today without it (invented syntax, wrong APIs, failed checks — paste an example if you have one).
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Proposed scope
+      description: What it covers, and just as importantly what it does not cover (to avoid overlap with zepa / zepa-web / zepa-packages / zepa-debug).
+    validations:
+      required: true
+  - type: textarea
+    id: source-of-truth
+    attributes:
+      label: Source of truth in the pinned release
+      description: Links to the Zepa docs, release notes, registry entries or examples that prove this syntax/API exists in the pinned version. Every code block in the skill must pass `zepa check` on that version.
+    validations:
+      required: true
+  - type: textarea
+    id: example-task
+    attributes:
+      label: Example eval task
+      description: One behaviour-only prompt (no syntax or API hints) an agent should get right with this skill. New skills ship with at least one eval task.
+      placeholder: "e.g. Write a Zepa program that ..."
+  - type: dropdown
+    id: willing
+    attributes:
+      label: Are you willing to write it?
+      options:
+        - Yes — I'll open a PR once scope is agreed
+        - Partly — I can draft / review / test
+        - No — requesting only
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked the existing four skills and this does not already exist there.
+          required: true
+        - label: The requested coverage exists in the pinned Zepa release, or I have labelled which parts are version-gated.
+          required: true

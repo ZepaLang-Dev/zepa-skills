@@ -1,0 +1,98 @@
+name: Bug report
+description: A skill taught wrong Zepa, the MCP server misbehaved, or a check that should pass fails.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. The most useful bug report here shows the
+        exact code, the exact `zepa check --json` output, and the Zepa
+        version — skills are pinned to a released Zepa version, so
+        "it fails" without a version can't be reproduced.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the bug?
+      description: Pick the closest area.
+      options:
+        - Skill content (wrong/missing syntax, builtin, flag or package)
+        - MCP server (zepa-mcp tool behaviour)
+        - Eval (task or scorer)
+        - Examples
+        - Docs / README
+        - CI / docs-drift gate
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill? (if skill content)
+      options:
+        - zepa
+        - zepa-web
+        - zepa-packages
+        - zepa-debug
+        - Not a skill bug
+        - Not sure
+  - type: input
+    id: zepa-version
+    attributes:
+      label: Zepa version
+      description: Output of `zepa --version` (skills currently pin v2.14.0). Also paste `zepa doctor --json` output below if you have it.
+      placeholder: "e.g. 2.14.0"
+    validations:
+      required: true
+  - type: input
+    id: skills-version
+    attributes:
+      label: zepa-skills version / commit
+      description: Release tag (e.g. v0.2.0) or commit SHA you installed from.
+      placeholder: "e.g. v0.2.0"
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent / MCP client (if relevant)
+      options:
+        - Claude Code
+        - Codex
+        - Cursor
+        - Copilot
+        - Other MCP client
+        - No agent — I ran the code myself
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did the skill/agent/MCP tool produce or claim, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro-code
+    attributes:
+      label: Reproducing Zepa code
+      description: The smallest .zp code that shows the problem, exactly as produced.
+      render: zepa
+  - type: textarea
+    id: check-output
+    attributes:
+      label: "zepa check --json output"
+      description: Paste the full diagnostic output for the code above. If you could not run it, say so — do not guess.
+      render: json
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Prompt you gave the agent (if any), commands you ran, OS (Linux/Windows/macOS).
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I checked this against the pinned Zepa version named above, not a newer master build.
+          required: true
+        - label: I searched existing issues and this is not a duplicate.
+          required: true

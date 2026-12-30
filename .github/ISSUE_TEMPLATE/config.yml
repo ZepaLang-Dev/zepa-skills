@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & ideas (Discussions)
+    url: https://github.com/ZepaLang-Dev/zepa-skills/discussions
+    about: Ask how to use the skills/MCP, share what your agent built, or propose ideas that are not a bug or a scoped skill request.
+  - name: Zepa documentation
+    url: https://zepalang-dev.github.io/Zepa-Docs/
+    about: Language lessons (EN + MM). Check here first for "how do I do X in Zepa" — this repo teaches agents, it does not define the language.
+  - name: Zepa language repo
+    url: https://github.com/hidecard/zepa
+    about: Compiler/CLI bugs and language feature requests belong in the Zepa repo, not here.
+  - name: Contributing guide
+    url: https://github.com/ZepaLang-Dev/zepa-skills/blob/main/CONTRIBUTING.md
+    about: How to add/fix a skill, the verification rule (every code block passes zepa check on the pinned version), and the PR flow.
