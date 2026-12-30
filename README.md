@@ -4,7 +4,6 @@
 [![Release](https://img.shields.io/github/v/release/ZepaLang-Dev/zepa-skills)](https://github.com/ZepaLang-Dev/zepa-skills/releases)
 [![License: MIT](https://img.shields.io/github/license/ZepaLang-Dev/zepa-skills)](LICENSE)
 [![Zepa pinned](https://img.shields.io/badge/Zepa-v2.14.0%20pinned-blue)](https://github.com/hidecard/zepa/releases/tag/v2.14.0)
-[![ZepaLang-Dev/zepa-skills MCP server](https://glama.ai/mcp/servers/@ZepaLang-Dev/zepa-skills/badges/score.svg)](https://glama.ai/mcp/servers/@ZepaLang-Dev/zepa-skills)
 
 Teach your AI coding agent real [Zepa](https://github.com/hidecard/zepa) —
 and let it check its own code with the real compiler.
@@ -40,13 +39,9 @@ No API key. No network needed for skills or checking. MIT licensed.
   Honest limit: this is the runtime's capability gate, **not an OS
   sandbox** — the child still runs as your user, so only run code you
   would run through the CLI yourself.
-- Latest release: **v0.2.0** (Linux + Windows `zepa-mcp` + skills zip;
-  unsigned, no macOS). This repo is new (started 2026-12-30).
-- Eval (20 golden tasks, `eval/RESULTS.md`): with skills, first-try
-  `zepa check` pass **19/20**, final **20/20** (17 pass / 2 partial /
-  1 fail on task verdict); without-skills baseline first-try **13/20**
-  (2026-12-31, not clean-room). Small sample — treat as a signal, not
-  proof.
+- This repo is new (started 2026-12-30). Eval numbers will be published
+  from `eval/` once measured — with and without skills. Until then,
+  treat quality claims as unproven.
 
 ## Install the skills
 
@@ -82,7 +77,14 @@ Then just ask your agent to write Zepa. The `description` in each
 
 ## Install the MCP server
 
-Build from source (Rust):
+Via npm (downloads the matching release binary, SHA256-verified,
+Linux/Windows x64; macOS not yet):
+
+```bash
+npx -y zepa-mcp
+```
+
+Or build from source (Rust):
 
 ```bash
 cd mcp
