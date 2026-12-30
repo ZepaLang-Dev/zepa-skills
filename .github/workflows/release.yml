@@ -1,0 +1,102 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x86_64
+            bin: zepa-mcp
+          - os: windows-latest
+            target: windows-x86_64
+            bin: zepa-mcp.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build zepa-mcp (release)
+        shell: bash
+        run: cargo build --release --manifest-path mcp/Cargo.toml
+      - name: Test zepa-mcp
+        shell: bash
+        run: cargo test --manifest-path mcp/Cargo.toml
+      - name: Package binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "mcp/target/release/${{ matrix.bin }}" "dist/"
+          cp LICENSE README.md dist/
+          python3 - <<'PY'
+          import shutil, os
+          tag = os.environ["TAG"]
+          target = "${{ matrix.target }}"
+          shutil.make_archive(f"zepa-mcp-{tag}-{target}", "zip", "dist")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zepa-mcp-${{ matrix.target }}
+          path: zepa-mcp-*.zip
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Package skills + checksums
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import shutil, os
+          tag = os.environ["TAG"]
+          shutil.make_archive(f"artifacts/zepa-skills-{tag}", "zip", ".", "skills")
+          PY
+          cd artifacts && sha256sum *.zip > SHA256SUMS.txt && ls -la
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          cat > notes.md <<'EOF'
+          ## Zepa Skills + MCP v0.1.0
+
+          Teach Claude Code, Codex, Cursor and Copilot real Zepa — verified by the compiler, not invented syntax.
+
+          ### Included
+          - **4 Agent Skills**: `zepa`, `zepa-web`, `zepa-packages`, `zepa-debug` (SKILL.md + references, registry list generated from the live 79-package index)
+          - **`zepa-mcp` MCP server** (Rust, stdio, no API key): doctor / check / fmt-check / lint / package search+info / docs search / verified examples. Check-only — no run/execute tool in V1.
+          - 7 verified examples, 20-task eval harness, skill lint + code-block extractor
+
+          ### Install
+          Skills: unzip `zepa-skills-v0.1.0.zip`, copy the skill folders into `.claude/skills/` (Claude Code) or `.agents/skills/` (Codex/Cursor/Copilot).
+          MCP: unzip your platform `zepa-mcp-v0.1.0-*.zip`, point your agent's MCP config at the `zepa-mcp` binary (see README).
+
+          ### Honest status
+          - Targets Zepa **v2.14.0** (Linux+Windows). `http_serve` is master-for-v2.15, not in v2.14 — skills say so.
+          - Skill code blocks and examples were verified with a local v2.13.0 binary (8/8 blocks, 7/7 examples); re-verify on v2.14.0.
+          - Binaries are unsigned. Verify downloads with `SHA256SUMS.txt`.
+          - No macOS binary yet (runner/billing limits).
+          EOF
+          gh release create "$TAG" --target "$GITHUB_SHA" artifacts/*.zip artifacts/SHA256SUMS.txt \
+            --title "Zepa Skills + MCP $TAG" \
+            --notes-file notes.md
