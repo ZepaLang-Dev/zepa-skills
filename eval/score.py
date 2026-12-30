@@ -89,6 +89,14 @@ def main(argv=None):
         return 2
 
     zepa = args.zepa or shutil.which("zepa")
+    zepa_version = None
+    if zepa:
+        try:
+            proc = subprocess.run([zepa, "--version"], capture_output=True,
+                                  text=True, timeout=30)
+            zepa_version = (proc.stdout or proc.stderr).strip() or None
+        except (OSError, subprocess.TimeoutExpired):
+            zepa_version = None
     results = []
     if args.file:
         path = Path(args.file)
@@ -123,6 +131,7 @@ def main(argv=None):
         "invented_api_note": "placeholder: not measured by this script; "
                              "diagnostic_count_proxy is a proxy only",
         "zepa_binary": zepa,
+        "zepa_version": zepa_version,
         "results": results,
     }
     if args.json:
@@ -144,6 +153,7 @@ def main(argv=None):
               + f", unverified {counts.get('unverified', 0)}")
         print("invented_api_count: not measured (placeholder); "
               "diagnostic count is a proxy only")
+        print(f"compiler: {zepa_version or 'unknown'} ({zepa})")
     if counts.get("unverified"):
         return 3
     if counts.get("fail") or counts.get("missing"):
