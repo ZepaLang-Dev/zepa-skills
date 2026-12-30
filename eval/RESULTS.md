@@ -150,3 +150,73 @@ of the 20 files against the skill text.
   manifest in comments"); their PASS means the documented workflow
   was stated correctly and the `.zp` checks/runs, not that
   `zepa new`/`add` were executed end-to-end.
+
+## Without-skills baseline (2026-12-31)
+
+Method: a single subagent read only `eval/tasks.json`, wrote all 20
+first-try solutions into `eval/results-baseline/<task-id>.zp` from
+general knowledge (no skills, examples, docs, or repo read), then ran
+`python3 eval/score.py --results eval/results-baseline --zepa
+/tmp/zepa214/zepa/bin/zepa` once. Failures were not fixed after
+scoring; this is first-try only. Compiler: zepa 2.14.0 (native).
+
+**First-try: 13/20 pass (65%), missing 0, unverified 0.**
+
+| Task | Result |
+| --- | --- |
+| 01-hello-cli | PASS |
+| 02-collections | PASS |
+| 03-typed-functions | FAIL (1 diagnostic, ZEPA-TYPE-001) |
+| 04-error-handling | PASS |
+| 05-json-file | PASS |
+| 06-task-summary | PASS |
+| 07-unit-test | FAIL (1 diagnostic, ZEPA-SYNTAX-001) |
+| 08-notes-cli | PASS |
+| 09-expense-ledger | FAIL (1 diagnostic, ZEPA-SYNTAX-001) |
+| 10-csv-report | PASS |
+| 11-word-count | FAIL (1 diagnostic, ZEPA-SYNTAX-001) |
+| 12-fix-type-error | PASS |
+| 13-fix-invented-builtin | PASS |
+| 14-project-scaffold | PASS |
+| 15-add-package | PASS |
+| 16-package-version-pin | PASS |
+| 17-web-route | FAIL (1 diagnostic, ZEPA-TYPE-001) |
+| 18-web-form | FAIL (1 diagnostic, ZEPA-TYPE-001) |
+| 19-sqlite-crud | PASS |
+| 20-migrate-python | FAIL (1 diagnostic, ZEPA-TYPE-001) |
+
+Guessed syntax/APIs the baseline agent invented or assumed (failing
+ones first; check-passing ones are not thereby proven real or runnable,
+since `zepa check` passing is not execution):
+
+- Typed parameter with a default: `fn greet(name: string = "World") -> string:`
+  (03, 20 — ZEPA-TYPE-001)
+- Web routing as a builtin call: `route("/", home)` and
+  `route("/submit", submit)` (17, 18 — ZEPA-TYPE-001)
+- Bare assertion statement: `assert add(2, 3) == 5` (07 — ZEPA-SYNTAX-001)
+- Nested quotes inside string interpolation:
+  `"{largest["item"]} ({largest["amount"]})"` (09 — ZEPA-SYNTAX-001)
+- Membership test plus method split: `if word in counts:` and
+  `sentence.split(" ")` (11 — ZEPA-SYNTAX-001)
+- Assumed-but-check-passing guesses include: `json_encode` /
+  `json_decode`, `write_file` / `read_file`, `db_open` / `db_exec` /
+  `db_query` / `db_close`, `list.push(x)`, `len(x)`, `range(n)`,
+  `"{i}. {note}"` interpolation, CLI comments `zepa search json` /
+  `zepa add json` / `zepa add json@1.0.0`, and a `zepa.toml`
+  `[dependencies]` pin `json = "1.0.0"`. Several of these may be
+  invented names that `zepa check` does not reject; the scorer itself
+  notes `invented_api_count: not measured (placeholder)`.
+
+Honest limits:
+
+- Single agent, single attempt per task; no variance estimate.
+- Not perfectly clean-room: the agent's standing context/memory
+  contained prior Zepa exposure (project history, version numbers,
+  feature notes), and task 12's prompt itself shows real syntax
+  (`fn area(width: number, ...)`, `say`). A truly naive agent could
+  score lower, especially on core syntax.
+- Scoring is `zepa check` only: a PASS does not prove the program
+  runs, produces the requested output, or uses real APIs (e.g. the
+  guessed `db_*` and file/JSON names in 05/19 check-passed unverified).
+- Comparison with the with-skills run should use the same caveat:
+  the delta measures check-pass rate, not end-to-end correctness.
