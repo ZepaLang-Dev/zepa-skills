@@ -34,7 +34,7 @@ after-fix-loop results; do not merge them into one number.
 - Missing files count as not attempted, never as passes.
 - Passing `zepa check` proves the code type-checks, not that it does
   what the prompt asked. A human (or a run-and-compare step) still
-  judges behavior. There is no run tool in MCP V1, so behavior
+  judges behavior. The MCP run tool executes only in untrusted mode, so behavior
   judging stays manual for now.
 
 Publish both numbers (with / without skills) or neither.
