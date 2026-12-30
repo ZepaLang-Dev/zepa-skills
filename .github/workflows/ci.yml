@@ -5,6 +5,11 @@ on:
     branches: [main, master]
   pull_request:
 
+env:
+  # Pinned released Zepa the docs-drift gate checks against.
+  # Bump this one line when the skills move to a newer release.
+  ZEPA_VERSION: "2.14.0"
+
 # Linux + Windows only. No macOS: GitHub Actions billing/runner limits.
 jobs:
   check:
@@ -40,9 +45,7 @@ jobs:
             echo "skills/ not present yet - skipping"
             python3 tools/extract_code_blocks.py skills
           fi
-          # TODO once a zepa binary is available in CI: run
-          # `zepa check --json` on every extracted-blocks/*.zp and
-          # examples/*.zp. Not faked here: no binary, no claim.
+          # `zepa check` on these blocks runs in the docs-drift job below.
 
       - name: Validate eval tasks
         shell: bash
@@ -59,3 +62,105 @@ jobs:
           else
             echo "mcp/Cargo.toml not present yet - skipping (remove this guard once merged)"
           fi
+
+  # Docs-drift gate: every Zepa code block in the skills, every example,
+  # and every eval result must pass `zepa check --json` on the pinned
+  # released binary above, so skill docs cannot silently drift from the
+  # language they teach.
+  #
+  # Exclusions: none. Verified against the released v2.14.0 binary that
+  # all 36 files pass standalone check today (9 extracted skill blocks +
+  # 7 examples/*.zp + 20 eval/results-with-skills/*.zp), including:
+  #   - 17-web-route.zp / 18-web-form.zp: pass because `zepa check` on a
+  #     single file does not resolve `import "web"`; this gate proves
+  #     syntax/static validity, not web-package or runtime behaviour.
+  #   - 19-sqlite-crud.zp: pass because it is a say-only placeholder
+  #     (db_* signatures undocumented in the skills, by design).
+  # If a future file cannot pass standalone check, exclude it here by
+  # name with the reason, rather than weakening the whole gate.
+  docs-drift:
+    name: Docs drift (zepa check)
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download released Zepa binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Linux)   asset="zepa-${ZEPA_VERSION}-linux-x86_64.tar.gz" ;;
+            Windows) asset="zepa-${ZEPA_VERSION}-windows-x86_64.zip" ;;
+            *) echo "unsupported RUNNER_OS: $RUNNER_OS"; exit 1 ;;
+          esac
+          url="https://github.com/hidecard/zepa/releases/download/v${ZEPA_VERSION}/${asset}"
+          echo "Downloading $url"
+          curl -fsSL --retry 3 -o "$asset" "$url"
+          mkdir -p .zepa-bin
+          python3 - "$asset" <<'PY'
+          import pathlib
+          import sys
+          import tarfile
+          import zipfile
+
+          asset = sys.argv[1]
+          dest = pathlib.Path(".zepa-bin")
+          if asset.endswith(".tar.gz"):
+              with tarfile.open(asset) as tar:
+                  tar.extractall(dest, filter="data")
+          else:
+              with zipfile.ZipFile(asset) as zf:
+                  zf.extractall(dest)
+          PY
+          # Archive layout is zepa/bin/zepa[.exe]; find it rather than
+          # hard-coding, so a layout tweak does not break the gate.
+          zepa_bin="$(find .zepa-bin -type f \( -name zepa -o -name zepa.exe \) | head -n 1)"
+          if [ -z "$zepa_bin" ]; then
+            echo "zepa binary not found in $asset:"
+            find .zepa-bin -type f
+            exit 1
+          fi
+          chmod +x "$zepa_bin" || true
+          echo "ZEPA_BIN=$zepa_bin" >> "$GITHUB_ENV"
+          echo "Using $zepa_bin"
+          find .zepa-bin -name RELEASE.txt -exec cat {} \; || true
+
+      - name: Check skill blocks, examples and eval results
+        shell: bash
+        run: |
+          set -uo pipefail
+          # --strict: zero extracted blocks is a failure, not a pass.
+          python3 tools/extract_code_blocks.py skills --out extracted-blocks --strict
+          count=0
+          passed=0
+          failed=0
+          for f in extracted-blocks/*.zp examples/*.zp eval/results-with-skills/*.zp; do
+            count=$((count + 1))
+            if out="$("$ZEPA_BIN" check --json "$f" 2>&1)"; then
+              case "$out" in
+                *'"ok":true'*)
+                  passed=$((passed + 1))
+                  echo "ok   $f"
+                  ;;
+                *)
+                  failed=$((failed + 1))
+                  echo "::error file=$f::zepa check exited 0 but did not report ok:true"
+                  echo "$out"
+                  ;;
+              esac
+            else
+              failed=$((failed + 1))
+              echo "::error file=$f::zepa check failed"
+              echo "$out"
+            fi
+          done
+          echo "docs-drift: $passed/$count passed, $failed failed (zepa v$ZEPA_VERSION)"
+          [ "$count" -gt 0 ] && [ "$failed" -eq 0 ]

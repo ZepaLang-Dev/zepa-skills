@@ -84,7 +84,7 @@ jobs:
 
           ### Included
           - **4 Agent Skills**: `zepa`, `zepa-web`, `zepa-packages`, `zepa-debug` (SKILL.md + references, registry list generated from the live 79-package index)
-          - **`zepa-mcp` MCP server** (Rust, stdio, no API key): doctor / check / fmt-check / lint / package search+info / docs search / verified examples. Check-only — no run/execute tool in V1.
+          - **`zepa-mcp` MCP server** (Rust, stdio, no API key): doctor / check / fmt-check / lint / package search+info / docs search / verified examples / sandboxed run (ZEPA_UNTRUSTED=1 capability gate, temp dir, timeout, output caps — not an OS sandbox).
           - 7 verified examples, 20-task eval harness, skill lint + code-block extractor
 
           ### Install
