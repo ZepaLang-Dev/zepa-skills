@@ -1,5 +1,10 @@
 # Zepa Skills + MCP
 
+[![CI](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ZepaLang-Dev/zepa-skills)](https://github.com/ZepaLang-Dev/zepa-skills/releases)
+[![License: MIT](https://img.shields.io/github/license/ZepaLang-Dev/zepa-skills)](LICENSE)
+[![Zepa pinned](https://img.shields.io/badge/Zepa-v2.14.0%20pinned-blue)](https://github.com/hidecard/zepa/releases/tag/v2.14.0)
+
 Teach your AI coding agent real [Zepa](https://github.com/hidecard/zepa) —
 and let it check its own code with the real compiler.
 
@@ -130,6 +135,21 @@ example must pass `zepa check`. Run the local checks before pushing:
 python3 tools/lint_skills.py
 python3 tools/extract_code_blocks.py
 ```
+
+Full guide: [CONTRIBUTING.md](CONTRIBUTING.md) — how to add/fix a
+skill, the verification rule, eval contributions and the PR flow.
+
+## Community
+
+- **Contribute:** [CONTRIBUTING.md](CONTRIBUTING.md) ·
+  [Code of Conduct](CODE_OF_CONDUCT.md)
+- **Report a bug / request a skill:**
+  [Issues](https://github.com/ZepaLang-Dev/zepa-skills/issues/new/choose)
+  (templates ask for your Zepa version and `zepa check --json` output)
+- **Questions & ideas:**
+  [Discussions](https://github.com/ZepaLang-Dev/zepa-skills/discussions)
+- **Language itself:** [Zepa repo](https://github.com/hidecard/zepa) ·
+  [Docs](https://zepalang-dev.github.io/Zepa-Docs/)
 
 ## License
 
