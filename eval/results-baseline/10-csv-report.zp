@@ -1,0 +1,14 @@
+let rows = [
+    ["Alice", 90],
+    ["Bob", 80],
+    ["Carol", 100]
+]
+let total = 0
+for row in rows:
+    total = total + row[1]
+let average = total / len(rows)
+say "Name,Score"
+for row in rows:
+    say "{row[0]},{row[1]}"
+say "Total: {total}"
+say "Average: {average}"

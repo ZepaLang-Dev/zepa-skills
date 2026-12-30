@@ -1,0 +1,14 @@
+let tasks = [
+    {"title": "Write code", "done": true},
+    {"title": "Write tests", "done": true},
+    {"title": "Ship release", "done": false}
+]
+let completed = 0
+let remaining = 0
+for task in tasks:
+    if task["done"]:
+        completed = completed + 1
+    else:
+        remaining = remaining + 1
+let summary = {"completed": completed, "remaining": remaining}
+say json_encode(summary)

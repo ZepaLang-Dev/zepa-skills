@@ -1,0 +1,15 @@
+let sentence = "the cat sat on the mat the cat slept"
+let words = sentence.split(" ")
+let counts = {}
+for word in words:
+    if word in counts:
+        counts[word] = counts[word] + 1
+    else:
+        counts[word] = 1
+let best_word = ""
+let best_count = 0
+for word in counts:
+    if counts[word] > best_count:
+        best_word = word
+        best_count = counts[word]
+say "Most frequent: {best_word} ({best_count})"

@@ -1,0 +1,10 @@
+fn greet(name: string = "World") -> string:
+    return "Hello, " + name
+
+fn area(width: number, height: number = 1) -> number:
+    return width * height
+
+say greet()
+say greet("Zepa")
+say area(5)
+say area(5, 3)

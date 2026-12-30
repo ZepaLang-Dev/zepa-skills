@@ -1,0 +1,7 @@
+# Minimal Zepa Web example (guessed framework flow).
+# Honest version note: HTTP serving may not be available in
+# Zepa 2.14.0; a newer version may be required to serve this.
+fn home() -> string:
+    return "Hello from Zepa Web!"
+
+route("/", home)

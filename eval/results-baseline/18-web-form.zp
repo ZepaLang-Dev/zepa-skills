@@ -1,0 +1,11 @@
+# Form handling example (guessed framework flow).
+# Version limit: serving this over HTTP may require a Zepa
+# version newer than 2.14.0.
+fn submit(name: string) -> string:
+    if name == "":
+        return "Error: name is required"
+    return "Thanks, " + name + "!"
+
+route("/submit", submit)
+say submit("")
+say submit("Arkar")

@@ -1,0 +1,8 @@
+# Find a package:   zepa search json
+# Add it:           zepa add json
+# Then use the documented JSON features in your program.
+let data = {"name": "Zepa", "version": "2.14.0"}
+let text = json_encode(data)
+say text
+let parsed = json_decode(text)
+say parsed["name"]

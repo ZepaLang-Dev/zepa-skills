@@ -1,0 +1,8 @@
+# Pin a version in zepa.toml:
+# [dependencies]
+# json = "1.0.0"
+# Or from the CLI: zepa add json@1.0.0
+fn main():
+    say "Pinned project ready"
+
+main()

@@ -1,0 +1,5 @@
+let name = "Arkar"
+say "Hello, " + name + "!"
+let topics = ["Variables", "Functions", "Loops"]
+for topic in topics:
+    say topic

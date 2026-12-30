@@ -1,0 +1,7 @@
+let numbers = [1, 2, 3, 4]
+let doubled = []
+for n in numbers:
+    doubled.push(n * 2)
+say doubled
+let scores = {"Alice": 90, "Bob": 85, "Carol": 95}
+say scores["Alice"]

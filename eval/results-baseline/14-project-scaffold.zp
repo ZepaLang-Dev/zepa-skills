@@ -1,0 +1,9 @@
+# Project layout after: zepa new notes-cli
+# notes-cli/
+#   zepa.toml      (manifest: name, version, entry point)
+#   src/main.zp    (this file)
+# Run with: zepa run
+fn main():
+    say "Hello from notes-cli!"
+
+main()

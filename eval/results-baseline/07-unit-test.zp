@@ -1,0 +1,9 @@
+fn add(a: number, b: number) -> number:
+    return a + b
+
+fn test_add():
+    assert add(2, 3) == 5
+    assert add(-1, 1) == 0
+    say "All tests passed"
+
+test_add()

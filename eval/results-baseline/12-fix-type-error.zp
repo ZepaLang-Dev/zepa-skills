@@ -1,0 +1,7 @@
+# The diagnostic is a type error: area expects number arguments,
+# but "4" is a string. Pass 4 without quotes. Also area should
+# multiply width by height, not add them.
+fn area(width: number, height: number) -> number:
+    return width * height
+
+say area(3, 4)

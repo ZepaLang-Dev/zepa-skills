@@ -1,0 +1,13 @@
+let expenses = [
+    {"item": "Lunch", "amount": 12},
+    {"item": "Taxi", "amount": 8},
+    {"item": "Books", "amount": 25}
+]
+let total = 0
+let largest = expenses[0]
+for expense in expenses:
+    total = total + expense["amount"]
+    if expense["amount"] > largest["amount"]:
+        largest = expense
+say "Total spent: {total}"
+say "Largest expense: {largest["item"]} ({largest["amount"]})"

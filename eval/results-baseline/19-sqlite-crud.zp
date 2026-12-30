@@ -1,0 +1,9 @@
+# SQLite example using guessed database builtins.
+let db = db_open("app.db")
+db_exec(db, "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)")
+db_exec(db, "INSERT INTO users (name) VALUES ('Alice')")
+db_exec(db, "INSERT INTO users (name) VALUES ('Bob')")
+let rows = db_query(db, "SELECT id, name FROM users")
+for row in rows:
+    say row
+db_close(db)

@@ -1,0 +1,6 @@
+let profile = {"name": "Arkar", "age": 30, "city": "Yangon"}
+let text = json_encode(profile)
+write_file("profile.json", text)
+let loaded_text = read_file("profile.json")
+let loaded = json_decode(loaded_text)
+say loaded["name"]

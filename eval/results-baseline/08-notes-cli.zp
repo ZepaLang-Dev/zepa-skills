@@ -1,0 +1,9 @@
+let notes = []
+notes.push("Buy milk")
+notes.push("Call Alice")
+notes.push("Finish report")
+let i = 1
+for note in notes:
+    say "{i}. {note}"
+    i = i + 1
+say "Total notes: {len(notes)}"
