@@ -13,8 +13,9 @@ that does not exist. This repo fixes that in two parts:
    - `zepa-packages` — the package registry (`zepa search/add/...`)
    - `zepa-debug` — the fix loop: `zepa check --json` → fix → `zepa fmt` → `zepa test`
 2. **MCP server** (`mcp/`) — a Rust binary, `zepa-mcp`, speaking the Model
-   Context Protocol over stdio. Check-only tools: doctor, check,
-   fmt-check, lint, package search/info, docs search, verified examples.
+   Context Protocol over stdio. Nine tools: doctor, check, fmt-check,
+   lint, package search/info, docs search, verified examples, and
+   `zepa_run` (inline source only, untrusted mode — see below).
 
 No API key. No network needed for skills or checking. MIT licensed.
 
@@ -24,8 +25,15 @@ No API key. No network needed for skills or checking. MIT licensed.
 - `http_serve` is on master for **v2.15 — it is not in v2.14**. The
   `zepa-web` skill labels version-gated features like this explicitly.
 - Registry: **79 packages live, web 0.2.0**.
-- MCP tools are **read + check only. There is no run tool** in V1 —
-  running agent-written code ships only with proven sandboxing (V1.1).
+- MCP has **9 tools**. Eight are read/check only. The ninth,
+  `zepa_run` (V1.1), runs **inline source only** (no file path) with
+  the real CLI under `ZEPA_UNTRUSTED=1` + `ZEPA_OFFLINE=1`: the Zepa
+  runtime denies filesystem and network access, cwd is a fresh temp
+  dir (removed after), the environment is scrubbed, there is a hard
+  timeout (default 5s, max 10s) and stdout/stderr are capped at 64KB.
+  Honest limit: this is the runtime's capability gate, **not an OS
+  sandbox** — the child still runs as your user, so only run code you
+  would run through the CLI yourself.
 - This repo is new (started 2026-12-30). Eval numbers will be published
   from `eval/` once measured — with and without skills. Until then,
   treat quality claims as unproven.
@@ -94,7 +102,7 @@ machine-readable commands: `zepa check --json`, `zepa doctor --json`,
 
 ```
 skills/     4 agent skills (SKILL.md + references/)
-mcp/        Rust MCP server -> zepa-mcp (stdio, check-only tools)
+mcp/        Rust MCP server -> zepa-mcp (stdio, 9 tools incl. untrusted-mode zepa_run)
 examples/   verified .zp examples copied from the Zepa repo
 eval/       20 golden tasks + scoring script (pass % / invented APIs)
 tools/      skill frontmatter lint + code-block extractor for CI

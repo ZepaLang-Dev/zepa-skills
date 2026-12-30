@@ -13,8 +13,9 @@ Language အသစ်ရဲ့ အကြီးဆုံး ပြဿနာက AI
    - `zepa-packages` — package registry (`zepa search/add/...`)
    - `zepa-debug` — fix loop: `zepa check --json` → ပြင် → `zepa fmt` → `zepa test`
 2. **MCP server** (`mcp/`) — Rust binary `zepa-mcp`, stdio နဲ့ Model
-   Context Protocol ပြောတယ်။ Check-only tool တွေပဲ: doctor, check,
-   fmt-check, lint, package search/info, docs search, verified example။
+   Context Protocol ပြောတယ်။ Tool ၉ ခု: doctor, check, fmt-check,
+   lint, package search/info, docs search, verified example နဲ့
+   `zepa_run` (inline source ပဲ၊ untrusted mode — အောက်မှာကြည့်)။
 
 API key မလို။ Skills နဲ့ checking အတွက် network မလို။ MIT license။
 
@@ -24,8 +25,16 @@ API key မလို။ Skills နဲ့ checking အတွက် network မလ
 - `http_serve` က master မှာ **v2.15 အတွက် — v2.14 မှာ မပါဘူး**။
   `zepa-web` skill မှာ version-gated feature တွေကို ဒီလိုပဲ label တပ်ထားတယ်။
 - Registry: **79 packages live, web 0.2.0**။
-- MCP tool တွေက **read + check only။ Run tool မပါဘူး** V1 မှာ —
-  agent ရေးတဲ့ code run တာက sandbox သေချာမှ V1.1 မှာ ထည့်မယ်။
+- MCP tool **၉ ခု** ရှိတယ်။ ၈ ခုက read/check only။ ကိုးခုမြောက်
+  `zepa_run` (V1.1) က **inline source ပဲ** run တယ် (file path မရ)
+  CLI အစစ်နဲ့ `ZEPA_UNTRUSTED=1` + `ZEPA_OFFLINE=1` အောက်မှာ:
+  Zepa runtime က filesystem နဲ့ network access ကို ပိတ်ထားတယ်၊
+  cwd က temp dir အသစ် (ပြီးရင် ဖျက်တယ်)၊ environment ကို
+  ရှင်းထားတယ်၊ hard timeout ရှိတယ် (default 5s, max 10s)၊
+  stdout/stderr ကို 64KB ကန့်သတ်ထားတယ်။ အမှန်အတိုင်း ပြောရရင်
+  ဒါက runtime ရဲ့ capability gate ပဲ၊ **OS sandbox မဟုတ်ဘူး** —
+  child process က သင့် user အဖြစ်ပဲ run တာမို့ ကိုယ်တိုင် CLI နဲ့
+  run မယ့် code ကိုပဲ run ပါ။
 - ဒီ repo က အသစ် (2026-12-30 စတယ်)။ Eval number တွေကို `eval/` ကနေ
   တိုင်းပြီးမှ publish လုပ်မယ် — skills ပါ/မပါ နှစ်မျိုးလုံး။ အဲဒီအထိ
   quality claim တွေကို မသက်သေပြရသေးဘူးလို့ မှတ်ပါ။
@@ -95,7 +104,7 @@ setup ကို စစ်ပါ။
 
 ```
 skills/     agent skill ၄ ခု (SKILL.md + references/)
-mcp/        Rust MCP server -> zepa-mcp (stdio, check-only tools)
+mcp/        Rust MCP server -> zepa-mcp (stdio, tool ၉ ခု၊ untrusted-mode zepa_run အပါ)
 examples/   Zepa repo က ကူးထားတဲ့ verified .zp example တွေ
 eval/       golden task ၂၀ ခု + scoring script (pass % / invented API)
 tools/      skill frontmatter lint + code-block extractor (CI အတွက်)
