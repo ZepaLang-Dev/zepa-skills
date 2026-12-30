@@ -1,0 +1,39 @@
+{
+  "name": "zepa-mcp",
+  "version": "0.2.0",
+  "description": "MCP server for the Zepa language: compiler checks, docs, examples, packages and sandboxed run over stdio",
+  "mcpName": "io.github.ZepaLang-Dev/zepa-mcp",
+  "license": "MIT",
+  "author": "Zepa contributors",
+  "homepage": "https://github.com/ZepaLang-Dev/zepa-skills#readme",
+  "bugs": {
+    "url": "https://github.com/ZepaLang-Dev/zepa-skills/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZepaLang-Dev/zepa-skills.git",
+    "directory": "npm"
+  },
+  "bin": {
+    "zepa-mcp": "bin/zepa-mcp.js"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "zepa",
+    "ai",
+    "agent",
+    "compiler"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}
