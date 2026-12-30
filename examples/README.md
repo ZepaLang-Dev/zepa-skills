@@ -19,9 +19,10 @@ do not hand-edit these files.
 | `tasks.zp` | list of maps, counting, summary map, `json` output |
 | `testing.zp` | test function with `assert` |
 
-Verified 2026-12-30: all 7 files pass `zepa check --json` on a local
-v2.13.0 binary (no v2.14.0 binary was available on that machine;
-re-verify on v2.14.0). Upstream `error_handling.zp` was dropped
+Verified 2026-12-30: all 7 files pass `zepa check --json` on the
+released v2.14.0 binary (8/8 skill code blocks too, 15/15 total; the
+released `zepa-mcp` binary was also smoke-tested wrapping the real
+v2.14.0 CLI). Upstream `error_handling.zp` was dropped
 because it fails that check (`ZEPA-TYPE-001` on its `-> text`
 annotation) — an example agents copy must compile.
 
