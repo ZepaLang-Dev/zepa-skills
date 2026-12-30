@@ -1,0 +1,128 @@
+# Zepa Skills + MCP
+
+Teach your AI coding agent real [Zepa](https://github.com/hidecard/zepa) —
+and let it check its own code with the real compiler.
+
+A new language's biggest adoption problem is AI agents inventing syntax
+that does not exist. This repo fixes that in two parts:
+
+1. **Agent Skills** (`skills/`) — four `SKILL.md` packs that Claude Code,
+   Codex, Cursor and Copilot load on demand:
+   - `zepa` — core language, CLI, project layout
+   - `zepa-web` — Zepa Web framework (Shape-Action-Screen, `@{}` templates)
+   - `zepa-packages` — the package registry (`zepa search/add/...`)
+   - `zepa-debug` — the fix loop: `zepa check --json` → fix → `zepa fmt` → `zepa test`
+2. **MCP server** (`mcp/`) — a Rust binary, `zepa-mcp`, speaking the Model
+   Context Protocol over stdio. Check-only tools: doctor, check,
+   fmt-check, lint, package search/info, docs search, verified examples.
+
+No API key. No network needed for skills or checking. MIT licensed.
+
+## Honest status
+
+- Targets **Zepa v2.14.0** (Linux + Windows binaries; macOS pending).
+- `http_serve` is on master for **v2.15 — it is not in v2.14**. The
+  `zepa-web` skill labels version-gated features like this explicitly.
+- Registry: **79 packages live, web 0.2.0**.
+- MCP tools are **read + check only. There is no run tool** in V1 —
+  running agent-written code ships only with proven sandboxing (V1.1).
+- This repo is new (started 2026-12-30). Eval numbers will be published
+  from `eval/` once measured — with and without skills. Until then,
+  treat quality claims as unproven.
+
+## Install the skills
+
+Clone, then copy the skill folders where your agent looks:
+
+```bash
+git clone https://github.com/ZepaLang-Dev/zepa-skills.git
+cd zepa-skills
+```
+
+Claude Code (project scope; use `~/.claude/skills/` for all projects):
+
+```bash
+mkdir -p /path/to/your-project/.claude/skills
+cp -r skills/* /path/to/your-project/.claude/skills/
+```
+
+Codex / Cursor / Copilot (project scope; use `~/.agents/skills/` globally):
+
+```bash
+mkdir -p /path/to/your-project/.agents/skills
+cp -r skills/* /path/to/your-project/.agents/skills/
+```
+
+Windows PowerShell:
+
+```powershell
+Copy-Item -Recurse skills\* C:\path\to\your-project\.agents\skills\
+```
+
+Then just ask your agent to write Zepa. The `description` in each
+`SKILL.md` is the trigger; detail loads on demand from `references/`.
+
+## Install the MCP server
+
+Build from source (Rust):
+
+```bash
+cd mcp
+cargo build --release
+# binary: target/release/zepa-mcp  (zepa-mcp.exe on Windows)
+```
+
+Register it with your MCP client. The config file location varies by
+client; the server entry looks like this (stdio transport):
+
+```json
+{
+  "mcpServers": {
+    "zepa": {
+      "command": "/absolute/path/to/zepa-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+Requirements: the `zepa` CLI on your `PATH` (the server wraps its
+machine-readable commands: `zepa check --json`, `zepa doctor --json`,
+`zepa fmt/lint --json`). Check your setup with `zepa doctor --json`.
+
+## What's in this repo
+
+```
+skills/     4 agent skills (SKILL.md + references/)
+mcp/        Rust MCP server -> zepa-mcp (stdio, check-only tools)
+examples/   verified .zp examples copied from the Zepa repo
+eval/       20 golden tasks + scoring script (pass % / invented APIs)
+tools/      skill frontmatter lint + code-block extractor for CI
+```
+
+Every code block in the skills is extracted in CI and checked, so the
+examples agents copy are examples that compile.
+
+## Links
+
+- Zepa language: https://github.com/hidecard/zepa
+- Docs (EN + MM, 23 lessons): https://zepalang-dev.github.io/Zepa-Docs/
+- Zepa Web docs: https://zepalang-dev.github.io/zepa-web-docs/site/
+- Package registry index: https://zepalang-dev.github.io/zepa-packages/index.json
+- Zepa Studio (try in browser): https://zepalang-dev.github.io/zepa-studio/
+- Org: https://github.com/ZepaLang-Dev
+
+## Contributing
+
+Issues and PRs welcome. Two rules: never document syntax, builtins or
+packages that do not exist in the pinned Zepa version, and every code
+example must pass `zepa check`. Run the local checks before pushing:
+
+```bash
+python3 tools/lint_skills.py
+python3 tools/extract_code_blocks.py
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE). မြန်မာဘာသာ: [README_MM.md](README_MM.md)
