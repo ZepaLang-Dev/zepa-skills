@@ -33,9 +33,21 @@ HTTP/process: `http_get` (bounded capability; validate destination,
 handle non-success). `http_serve` exists on master for v2.15 only —
 NOT in v2.14.0. Do not use it against a v2.14 install.
 
-Database (capability-gated, workspace-confined SQLite):
-`db_open`, `db_exec`, `db_query`, `db_close`. Fail-closed in
-untrusted mode. `constant_time_equals` for safe comparisons.
+Database (capability-gated, workspace-confined SQLite; shapes from
+the repo `rest-api-sqlite-jwt` example, check+run verified on
+v2.14.0):
+
+```zepa
+let db = db_open("app.db")
+db_exec(db, "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT)", [])
+db_exec(db, "INSERT INTO users (name) VALUES (?)", ["Arkar"])
+let rows = db_query(db, "SELECT id, name FROM users", [])
+db_close(db)
+```
+
+Bound parameters only (`?` + list argument, `[]` when none) — never
+string-build SQL. Fail-closed in untrusted/browser mode.
+`constant_time_equals` for safe comparisons.
 
 Web boundary (in generated web projects): `web_validate_request`,
 `web_static`, `web_static_spa` — see the `zepa-web` skill.
