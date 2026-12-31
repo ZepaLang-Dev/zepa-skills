@@ -108,7 +108,11 @@ If you changed `eval/`, also run:
 
 ```bash
 python3 -m json.tool eval/tasks.json > /dev/null
+python3 -m json.tool eval/tasks-adversarial.json > /dev/null
+python3 -m json.tool eval/tasks-stale-docs.json > /dev/null
 python3 eval/score.py --list
+python3 eval/score.py --suite adversarial --list
+python3 eval/score.py --suite stale-docs --list
 ```
 
 CI runs on Linux + Windows only (no macOS — runner/billing limits).
@@ -164,7 +168,13 @@ To add a new skill:
 - **New tasks:** prompts describe behaviour only — never syntax or
   APIs — so invented syntax surfaces as compiler failures instead of
   being prompted in. Keep tasks self-contained and checkable with
-  single-file `zepa check --json`.
+  single-file `zepa check --json`. The adversarial/stale-docs suites
+  (`tasks-adversarial.json`, `tasks-stale-docs.json`) are the
+  deliberate exception: their prompts name non-existent or
+  version-gated features, replies are saved as `<task-id>.md`, the
+  scorer only pre-screens them, and the human rubric in
+  `eval/README.md` is the final verdict. Give agents only the
+  `prompt` field, never the grader fields.
 - **Running the eval:** run each prompt **without** the skills and
   **with** the skills (and MCP), save outputs separately, and score
   both:
