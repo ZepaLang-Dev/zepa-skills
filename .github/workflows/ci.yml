@@ -35,6 +35,14 @@ jobs:
             python3 tools/lint_skills.py skills
           fi
 
+      # mcp/data/docs.json is generated from skills/ (the source of
+      # truth) by tools/generate_docs_snapshot.py. A skill edit that
+      # changes a snapshot section must commit the regenerated file;
+      # hand-editing the snapshot fails here the same way.
+      - name: Check MCP docs snapshot matches skills (no drift)
+        shell: bash
+        run: python3 tools/generate_docs_snapshot.py --check
+
       - name: Extract Zepa code blocks from skills
         shell: bash
         run: |
