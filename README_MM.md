@@ -1,5 +1,8 @@
 # Zepa Skills + MCP
 
+
+> **Platform:** Zepa CLI v2.14.0 — Linux + Windows. `zepa-mcp` — Linux, Windows, macOS (arm64). Unsigned; macOS CLI pending.
+
 သင့် AI coding agent ကို [Zepa](https://github.com/hidecard/zepa) အစစ်
 သင်ပေးပြီး compiler အစစ်နဲ့ ကိုယ်တိုင် စစ်ခိုင်းပါ။
 

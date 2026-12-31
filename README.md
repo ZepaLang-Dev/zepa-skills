@@ -1,5 +1,8 @@
 # Zepa Skills + MCP
 
+
+> **Platforms today:** Zepa CLI v2.14.0 — Linux + Windows. `zepa-mcp` — Linux, Windows, macOS (arm64). Unsigned binaries; macOS CLI pending.
+
 [![CI](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ZepaLang-Dev/zepa-skills)](https://github.com/ZepaLang-Dev/zepa-skills/releases)
 [![License: MIT](https://img.shields.io/github/license/ZepaLang-Dev/zepa-skills)](LICENSE)
