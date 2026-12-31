@@ -4,6 +4,8 @@
 [![Release](https://img.shields.io/github/v/release/ZepaLang-Dev/zepa-skills)](https://github.com/ZepaLang-Dev/zepa-skills/releases)
 [![License: MIT](https://img.shields.io/github/license/ZepaLang-Dev/zepa-skills)](LICENSE)
 [![Zepa pinned](https://img.shields.io/badge/Zepa-v2.14.0%20pinned-blue)](https://github.com/hidecard/zepa/releases/tag/v2.14.0)
+[![npm](https://img.shields.io/npm/v/zepa-mcp)](https://www.npmjs.com/package/zepa-mcp)
+[![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.ZepaLang--Dev%2Fzepa--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=zepa-mcp)
 
 Teach your AI coding agent real [Zepa](https://github.com/hidecard/zepa) —
 and let it check its own code with the real compiler.
