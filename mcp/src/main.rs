@@ -673,21 +673,27 @@ fn docs_search(query: &str) -> Value {
     let mut scored: Vec<(usize, Value)> = docs()
         .into_iter()
         .map(|d| {
-            let hay = format!(
-                "{} {}",
-                d["title"].as_str().unwrap_or(""),
-                d["body"].as_str().unwrap_or("")
-            )
-            .to_lowercase();
-            let score = tokens.iter().filter(|t| hay.contains(t.as_str())).count();
+            let title = d["title"].as_str().unwrap_or("").to_lowercase();
+            let hay = format!("{} {}", title, d["body"].as_str().unwrap_or(""))
+                .to_lowercase();
+            // Title hits count double: generated bodies are full skill
+            // sections, so a passing mention in another topic's body
+            // must not outrank the topic the query actually names
+            // (e.g. "check json" -> check-json, not cli).
+            let score = tokens.iter().filter(|t| hay.contains(t.as_str())).count()
+                + tokens.iter().filter(|t| title.contains(t.as_str())).count();
             (score, d)
         })
         .filter(|(s, _)| *s > 0)
         .collect();
     scored.sort_by(|a, b| b.0.cmp(&a.0));
     if scored.is_empty() {
+        // Topic list comes from the generated snapshot itself, so it
+        // cannot drift from the docs actually bundled.
+        let all = docs();
+        let topics: Vec<&str> = all.iter().filter_map(|d| d["id"].as_str()).collect();
         return tool_result(
-            format!("No bundled doc (Zepa v{ZEPA_DOCS_VERSION} snapshot) matches '{query}'. Topics: cli, check-json, doctor-fmt-lint, language-basics, packages, web-limits."),
+            format!("No bundled doc (Zepa v{ZEPA_DOCS_VERSION} snapshot) matches '{query}'. Topics: {}.", topics.join(", ")),
             json!({"ok": true, "matches": []}), false);
     }
     let matches: Vec<Value> = scored.into_iter().map(|(_, d)| d).collect();
@@ -1020,12 +1026,66 @@ mod tests {
             .as_str()
             .unwrap()
             .contains("ZEPA-TYPE-001"));
+        // The topic the query names ranks first, ahead of topics that
+        // only mention the terms in passing.
+        assert_eq!(
+            r["result"]["structuredContent"]["matches"][0]["id"],
+            "check-json"
+        );
         let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
             "params":{"name":"zepa_example","arguments":{"name":"hello"}}}));
         assert!(r["result"]["content"][0]["text"]
             .as_str()
             .unwrap()
             .contains("Hello"));
+    }
+
+    #[test]
+    fn docs_snapshot_topics_are_stable_and_sourced() {
+        // mcp/data/docs.json is generated from skills/ by
+        // tools/generate_docs_snapshot.py (CI --check fails on drift).
+        // Topic ids are resource URIs (zepa://docs/<id>): renaming one
+        // is a breaking change, so pin them here.
+        let all = docs();
+        let ids: Vec<&str> = all.iter().filter_map(|d| d["id"].as_str()).collect();
+        assert_eq!(
+            ids,
+            [
+                "cli",
+                "check-json",
+                "doctor-fmt-lint",
+                "language-basics",
+                "packages",
+                "web-limits"
+            ]
+        );
+        for d in &all {
+            assert!(
+                !d["title"].as_str().unwrap_or("").is_empty(),
+                "doc {} has no title",
+                d["id"]
+            );
+            assert!(
+                !d["body"].as_str().unwrap_or("").trim().is_empty(),
+                "doc {} has an empty body",
+                d["id"]
+            );
+            // Provenance: every generated entry names its skill source.
+            let sources = d["source"].as_array().expect("source list");
+            assert!(!sources.is_empty(), "doc {} has no source", d["id"]);
+            assert!(
+                sources
+                    .iter()
+                    .all(|s| s.as_str().unwrap_or("").starts_with("skills/")),
+                "doc {} source is not a skill section: {sources:?}",
+                d["id"]
+            );
+        }
+        // No-match search names the real topics, from the snapshot.
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/call",
+            "params":{"name":"zepa_docs_search","arguments":{"query":"zzz-no-such-topic-zzz"}}}));
+        let text = r["result"]["content"][0]["text"].as_str().unwrap();
+        assert!(text.contains("web-limits"), "topics missing: {text}");
     }
 
     #[test]
