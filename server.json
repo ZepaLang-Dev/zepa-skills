@@ -3,7 +3,7 @@
   "name": "io.github.ZepaLang-Dev/zepa-mcp",
   "title": "Zepa MCP",
   "description": "MCP server for Zepa: compiler checks, docs, examples, packages and sandboxed run over stdio.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "repository": {
     "url": "https://github.com/ZepaLang-Dev/zepa-skills",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "npm",
       "identifier": "zepa-mcp",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
