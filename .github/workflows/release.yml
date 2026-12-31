@@ -34,12 +34,8 @@ jobs:
           # must not block a Linux+Windows release. optional: true makes
           # only these two jobs continue-on-error; Linux/Windows failures
           # still fail the workflow.
-          - os: macos-14
+          - os: macos-latest
             target: macos-arm64
-            bin: zepa-mcp
-            optional: true
-          - os: macos-13
-            target: macos-x86_64
             bin: zepa-mcp
             optional: true
     runs-on: ${{ matrix.os }}
@@ -71,6 +67,7 @@ jobs:
 
   release:
     needs: build
+    if: always() && !cancelled()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
