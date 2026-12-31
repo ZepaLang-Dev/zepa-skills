@@ -129,7 +129,7 @@ machine-readable commands: `zepa check --json`, `zepa doctor --json`,
 skills/     4 agent skills (SKILL.md + references/)
 mcp/        Rust MCP server -> zepa-mcp (stdio, 9 tools incl. untrusted-mode zepa_run)
 examples/   verified .zp examples copied from the Zepa repo
-eval/       20 golden tasks + adversarial/stale-docs suites (not yet measured) + scoring script
+eval/       20 golden tasks + adversarial/stale-docs suites (measured once, upper bound) + scoring script
 tools/      skill lint + code-block extractor + MCP docs snapshot generator
 ```
 

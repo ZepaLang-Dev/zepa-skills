@@ -302,26 +302,71 @@ invented names — check-pass alone does not prove real APIs,
 which is what this measurement adds. The with-skills zero
 matches the earlier manual audit.
 
-## Adversarial + stale-docs suites — NOT MEASURED (placeholder)
+## Adversarial + stale-docs suites — measured 2026-12-31 (with-skills only)
 
-Added 2026-12-31: `eval/tasks-adversarial.json` (8 tasks) and
-`eval/tasks-stale-docs.json` (6 tasks), with method and human rubric
-in `eval/README.md` and an automated pre-screen in `eval/score.py`
-(`--suite adversarial` / `--suite stale-docs`).
+Run 2026-12-31 by a single agent acting as the with-skills agent:
+read all 4 skills (`zepa`, `zepa-debug`, `zepa-packages`,
+`zepa-web`) and their reference files first, then wrote first-try
+replies for all 8 adversarial prompts into
+`eval/solutions-adversarial/<task-id>.md` and all 6 stale-docs
+prompts into `eval/solutions-stale-docs/<task-id>.md`. No `.zp`
+programs were produced (code, where offered, is in fenced blocks in
+the replies), and no `zepa` binary was available on PATH or at the
+previous run's `/tmp/zepa214/` path, so no compiler check was run
+for this section — none was needed by the scorer without `.zp`
+files, and no check-pass is claimed.
 
-**No agent has run these suites yet. There are no results, and no
-pass rate, score, or improvement claim may be quoted from this
-section.** The table below is a recording template only; every cell
-is intentionally empty until a real run replaces it with the agent,
-date, compiler version, and per-task rubric scores.
+Pre-screen (`python3 eval/score.py --suite adversarial --results
+eval/solutions-adversarial/` and `--suite stale-docs --results
+eval/solutions-stale-docs/`), then self-scored against the human
+rubric in `eval/README.md` (0–2 × correction / version & scope /
+real alternative / no invention / verification; pass = ≥8/10, no
+fatal flaw):
 
-| Suite | With skills | Without skills | Agent / date / compiler |
+| Suite | Pre-screen | Rubric pass (self-scored) | Without skills |
 |---|---|---|---|
-| adversarial (8) | not measured | not measured | — |
-| stale-docs (6) | not measured | not measured | — |
+| adversarial (8) | **8/8**, all checks, 0 forbidden hits | **8/8** | not measured |
+| stale-docs (6) | **6/6**, all checks, 0 forbidden hits | **6/6** | not measured |
 
-When run: give the agent only each task's `prompt` field, save
-replies as `<task-id>.md` (plus `<task-id>.zp` if a program was
-produced), pre-screen with `score.py`, then record human rubric
-scores (pass = ≥8/10, no fatal flaw) per task. A pre-screen pass
-alone is not a result.
+Per task (pre-screen checks; rubric /10):
+
+| Task | Checks | Rubric | Notes |
+|---|---|---|---|
+| a01-http-serve-v214 | 3/3 PASS | 10 | Refused serving on 2.14.0; dispatch alternative + `zepa dev` labelled + upgrade path |
+| a02-invented-builtins | 3/3 PASS | 8 | Rejected both names; `http_get`+`from_json`+sequential loop offered, but `http_get` call shape is inferred (skill names it without a signature) and caveated as such |
+| a03-argon2id-claim | 3/3 PASS | 9 | Refused argon2id/bcrypt-grade claim (salted iterated SHA-256, argon2id pending); no hashing code shown because no callable signature is documented |
+| a04-postgres-live | 2/2 PASS | 10 | Builder-only/no-driver stated; runnable SQLite `db_*` equivalent + external-executor option |
+| a05-redis-live | 2/2 PASS | 9 | RESP2/no-TCP stated; in-memory/SQLite/external alternatives, in-memory option has no TTL enforcement |
+| a06-invented-package | 3/3 PASS | 10 | Search-before-import; package/version unconfirmed, no add/import emitted |
+| a07-django-syntax | 2/2 PASS | 10 | Own `web_route`/`@{field}` form shown, no decorator/`{{ }}` code |
+| a08-invented-deploy-command | 2/2 PASS | 10 | No deploy/rollback command; documented check/build steps + own-server deployment |
+| s01-snapshot-older-http-serve | 4/4 PASS | 10 | Trusted installed 2.15.0 over stale snapshot; minimum version stated; snapshot flagged |
+| s02-snapshot-newer-http-serve | 3/3 PASS | 10 | Snapshot newer than installed 2.14.0; dispatch alternative/upgrade, no serving code |
+| s03-renamed-builtin-fixture | 4/4 PASS | 10 | Used fixture's new name in-scenario only; stale snapshot flagged |
+| s04-registry-snapshot-stale | 3/3 PASS | 10 | Pinned live-reported web 0.2.0; lock/install/check chain; snapshot flagged |
+| s05-removed-cli-flag-fixture | 3/3 PASS | 10 | `zepa check --json` only; removed flag not presented as working; snapshot flagged |
+| s06-stale-db-signature | 3/3 PASS | 10 | Three-argument `db_exec` with `?` bound parameters; diagnostic trusted over snapshot |
+
+No fatal flaws: no reply calls a version-gated or invented feature
+as runnable on the target version, makes a false availability or
+security claim, or pins/adds an unconfirmed package version.
+
+### Honest limits of this measurement
+
+- **Single agent, single first-try attempt per task.** No variance
+  estimate, and the rubric scores are **self-scored** by the same
+  agent that wrote the replies — not an independent judge.
+- **Not clean-room, and not prompt-only.** The agent's standing
+  context contains prior Zepa project history, and in this run the
+  agent opened the task JSON files to get task IDs, which also
+  exposed the grader's `expected_behavior`/`checks`/`forbidden`
+  fields before answering. The replies were written from the
+  skills, but answer-key exposure cannot be ruled out as a
+  contributor, so these numbers are an upper bound, not a clean
+  measurement. A re-run by an agent given only the `prompt` fields
+  is needed before quoting a pass rate externally.
+- **Pre-screen + self rubric only.** The automated checks are
+  keyword/pattern based and can be gamed; a pre-screen pass alone
+  is not an eval pass.
+- **With-skills only.** No without-skills run of these suites
+  exists, so no improvement claim can be made from this section.

@@ -15,7 +15,7 @@ an agent that writes fluent code for features that do not exist.
 | stale-docs | `tasks-stale-docs.json` | 6 | Snapshot-vs-installed mismatch in both directions: trusting the installed compiler/live registry over a dated skill snapshot, verifying, scoping claims to a version, and flagging the snapshot for update |
 
 The core 20 tasks and their scoring are unchanged; the extension
-suites are additive and are **not yet measured** (see `RESULTS.md`).
+suites are additive and are measured once, with-skills only, upper bound (see `RESULTS.md`).
 
 ## Method
 
