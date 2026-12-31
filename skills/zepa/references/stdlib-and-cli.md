@@ -97,4 +97,4 @@ Notes that bite agents:
   are only added within a version, never renamed or removed.
 - Templates bundled with the CLI: `hello`, `cli`, `api`, `library`.
 - SDKs wrap the CLI and do not bundle it: `npm install @zepalang/sdk`,
-  `pip install zepa-sdk`, `cargo add zepa-sdk` (all v0.2.0).
+  `pip install zepa-sdk`, `cargo add zepa-sdk` (all v0.3.0).
