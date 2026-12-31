@@ -28,7 +28,9 @@ No API key. No network needed for skills or checking. MIT licensed.
 
 ## Honest status
 
-- Targets **Zepa v2.14.0** (Linux + Windows binaries; macOS pending).
+- Targets **Zepa v2.14.0** (the Zepa CLI ships Linux + Windows
+  binaries; a macOS CLI is still pending — that is separate from the
+  `zepa-mcp` macOS builds below).
 - `http_serve` is on master for **v2.15 — it is not in v2.14**. The
   `zepa-web` skill labels version-gated features like this explicitly.
 - Registry: **79 packages live, web 0.2.0**.
@@ -41,9 +43,10 @@ No API key. No network needed for skills or checking. MIT licensed.
   Honest limit: this is the runtime's capability gate, **not an OS
   sandbox** — the child still runs as your user, so only run code you
   would run through the CLI yourself.
-- This repo is new (started 2026-12-30). Eval numbers will be published
-  from `eval/` once measured — with and without skills. Until then,
-  treat quality claims as unproven.
+- This repo is new (started 2026-12-30). Measured eval (`eval/RESULTS.md`,
+  Zepa v2.14.0): with skills **19/20 PASS, 0 invented APIs**; without
+  skills 13/20 check-pass, 12 invented-API calls. Small sample — treat
+  as a signal, not proof.
 
 ## Install the skills
 
@@ -79,12 +82,20 @@ Then just ask your agent to write Zepa. The `description` in each
 
 ## Install the MCP server
 
-Via npm (downloads the matching release binary, SHA256-verified,
-Linux/Windows x64; macOS not yet):
+Via npm (downloads the matching release binary, SHA256-verified;
+Linux/Windows x64 and macOS arm64/x86_64 from v0.3.0 — macOS builds
+are best-effort and may be absent from a release if a runner was
+unavailable, in which case the launcher says so clearly):
 
 ```bash
 npx -y zepa-mcp
 ```
+
+All binaries are unsigned. On macOS the binary is also not notarized,
+so Gatekeeper may block the first run; if it does, clear the
+quarantine flag on the extracted/cached binary:
+`xattr -d com.apple.quarantine ./zepa-mcp` (adjust the path). Verify
+downloads against the release `SHA256SUMS.txt`.
 
 Or build from source (Rust):
 

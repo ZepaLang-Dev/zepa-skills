@@ -21,7 +21,9 @@ API key မလို။ Skills နဲ့ checking အတွက် network မလ
 
 ## အခြေအနေ အမှန်အတိုင်း
 
-- **Zepa v2.14.0** အတွက် (Linux + Windows binary; macOS ကျန်သေး)။
+- **Zepa v2.14.0** အတွက် (Zepa CLI က Linux + Windows binary ပဲ
+  ရှိသေးတယ်၊ macOS CLI ကျန်သေး — အောက်က `zepa-mcp` macOS build
+  နဲ့ သပ်သပ်စီပါ)။
 - `http_serve` က master မှာ **v2.15 အတွက် — v2.14 မှာ မပါဘူး**။
   `zepa-web` skill မှာ version-gated feature တွေကို ဒီလိုပဲ label တပ်ထားတယ်။
 - Registry: **79 packages live, web 0.2.0**။
@@ -35,9 +37,10 @@ API key မလို။ Skills နဲ့ checking အတွက် network မလ
   ဒါက runtime ရဲ့ capability gate ပဲ၊ **OS sandbox မဟုတ်ဘူး** —
   child process က သင့် user အဖြစ်ပဲ run တာမို့ ကိုယ်တိုင် CLI နဲ့
   run မယ့် code ကိုပဲ run ပါ။
-- ဒီ repo က အသစ် (2026-12-30 စတယ်)။ Eval number တွေကို `eval/` ကနေ
-  တိုင်းပြီးမှ publish လုပ်မယ် — skills ပါ/မပါ နှစ်မျိုးလုံး။ အဲဒီအထိ
-  quality claim တွေကို မသက်သေပြရသေးဘူးလို့ မှတ်ပါ။
+- ဒီ repo က အသစ် (2026-12-30 စတယ်)။ တိုင်းထားတဲ့ eval
+  (`eval/RESULTS.md`, Zepa v2.14.0): skills ပါရင် **19/20 PASS,
+  invented API 0**; skills မပါရင် 13/20, invented 12။ Sample သေးလို့
+  အချက်ပြအဖြစ်ပဲ မှတ်ပါ။
 
 ## Skills install လုပ်နည်း
 
@@ -72,6 +75,21 @@ Copy-Item -Recurse skills\* C:\path\to\your-project\.agents\skills\
 trigger ဖြစ်ပြီး အသေးစိတ်က `references/` ကနေ လိုမှ load လုပ်တယ်။
 
 ## MCP server install လုပ်နည်း
+
+npm နဲ့ (release binary ကို SHA256 စစ်ပြီး download လုပ်တယ်;
+Linux/Windows x64 နဲ့ v0.3.0 ကစပြီး macOS arm64/x86_64 — macOS
+build က best-effort ပါ၊ runner မရရင် release မှာ မပါနိုင်ဘူး၊
+အဲဒီအခါ launcher က ရှင်းရှင်းလင်းလင်း error ပြတယ်):
+
+```bash
+npx -y zepa-mcp
+```
+
+Binary အားလုံး unsigned ပါ။ macOS မှာ notarize လည်း မလုပ်ထားလို့
+ပထမဆုံး run မှာ Gatekeeper က ပိတ်နိုင်တယ်; ပိတ်ရင်
+extract/cache လုပ်ထားတဲ့ binary မှာ quarantine flag ဖြုတ်ပါ:
+`xattr -d com.apple.quarantine ./zepa-mcp` (path ကို လိုသလို ပြင်)။
+Download တွေကို release `SHA256SUMS.txt` နဲ့ တိုက်စစ်ပါ။
 
 Source ကနေ build (Rust):
 
