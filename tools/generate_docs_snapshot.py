@@ -19,9 +19,11 @@ The output is deterministic (no timestamp): regenerating an
 unchanged tree is a no-op, so --check is a pure drift test.
 `zepa_version` is read from the skills' frontmatter
 (metadata.zepa-version, which must agree across all skills) and
-cross-checked against ZEPA_DOCS_VERSION in mcp/src/main.rs, so a
-version bump that forgets either side fails here instead of
-shipping a snapshot that claims the wrong release.
+cross-checked against ZEPA_DOCS_VERSION in mcp/src/main.rs and
+config/zepa-version.json (the single source of truth; see
+tools/update_version.py), so a version bump that forgets any side
+fails here instead of shipping a snapshot that claims the wrong
+release.
 
 Exit codes: 0 ok / no drift, 1 drift or generation error,
 2 usage error. Stdlib only.
@@ -184,6 +186,21 @@ def pinned_zepa_version():
             f"ZEPA_DOCS_VERSION in mcp/src/main.rs is {m.group(1)}; "
             "bump both together, then regenerate"
         )
+    config_path = ROOT / "config" / "zepa-version.json"
+    if config_path.is_file():
+        try:
+            config_version = json.loads(
+                config_path.read_text(encoding="utf-8"))["zepa_version"]
+        except (ValueError, KeyError, TypeError) as exc:
+            raise GenerateError(
+                f"config/zepa-version.json: unreadable ({exc}); "
+                "see tools/update_version.py")
+        if config_version != version:
+            raise GenerateError(
+                f"version mismatch: skills pin Zepa {version} but "
+                f"config/zepa-version.json (single source of truth) "
+                f"says {config_version}; run "
+                "tools/update_version.py --apply, then regenerate")
     return version
 
 

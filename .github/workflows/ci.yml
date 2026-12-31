@@ -7,7 +7,9 @@ on:
 
 env:
   # Pinned released Zepa the docs-drift gate checks against.
-  # Bump this one line when the skills move to a newer release.
+  # Single source of truth: config/zepa-version.json -- bump with
+  # tools/update_version.py --to X.Y.Z --apply (it rewrites this
+  # line and every other pin site; CI --check fails on drift).
   ZEPA_VERSION: "2.14.0"
 
 # Linux + Windows only. No macOS: GitHub Actions billing/runner limits.
@@ -39,6 +41,12 @@ jobs:
       # truth) by tools/generate_docs_snapshot.py. A skill edit that
       # changes a snapshot section must commit the regenerated file;
       # hand-editing the snapshot fails here the same way.
+      # config/zepa-version.json is the single source for the pinned
+      # Zepa version; every known pin site must match it.
+      - name: Check pinned Zepa version sites match config
+        shell: bash
+        run: python3 tools/update_version.py --check
+
       - name: Check MCP docs snapshot matches skills (no drift)
         shell: bash
         run: python3 tools/generate_docs_snapshot.py --check
@@ -62,6 +70,16 @@ jobs:
         run: |
           python3 -m json.tool eval/tasks.json > /dev/null
           python3 eval/score.py --list
+
+      # npm launcher (download + SHA256 verify + hand-rolled unzip):
+      # platform/checksum/zip-slip/corrupt-archive unit tests.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Test npm launcher
+        shell: bash
+        run: node --test 'npm/test/*.test.js'
 
       - name: Build and test MCP server
         shell: bash
@@ -174,3 +192,10 @@ jobs:
           done
           echo "docs-drift: $passed/$count passed, $failed failed (zepa v$ZEPA_VERSION)"
           [ "$count" -gt 0 ] && [ "$failed" -eq 0 ]
+
+      # Runtime assertions: solutions/examples must not only check,
+      # they must print what the task asked for (expected stdout in
+      # eval/run_runtime.py; 17/18 web tasks skip with reason).
+      - name: Assert eval + example runtime output
+        shell: bash
+        run: python3 eval/run_runtime.py --zepa "$ZEPA_BIN"

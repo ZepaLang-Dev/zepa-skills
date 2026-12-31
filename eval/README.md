@@ -35,6 +35,24 @@ Scoring runs `zepa check --json <file>` per file (single-file check
 is supported with `--json`). Record first-try results separately from
 after-fix-loop results; do not merge them into one number.
 
+Check-pass is not behaviour-pass, so also assert runtime output:
+
+```bash
+python3 eval/run_runtime.py --zepa /path/to/zepa        # recorded solutions + examples
+python3 eval/run_runtime.py --results out-with/ --zepa /path/to/zepa
+```
+
+`run_runtime.py` executes each solution with `zepa run` in a fresh
+temp dir (file-writing solutions cannot pollute the repo) and
+compares stdout + exit code against expected output keyed by task
+id (from the recorded run in `RESULTS.md`), plus `examples/*.zp`.
+17/18 skip with a stated reason (they `import "web"`; standalone run
+fails without the package installed in a project). 19 is asserted
+as-is — it prints its not-implemented explanation; that pins current
+behaviour and does not change its FAIL verdict. No binary =
+UNVERIFIED (exit 3), missing files count as missing, never passes.
+CI runs it in the docs-drift job on the pinned binary.
+
 ## Honest limits of the scorer
 
 - **No `zepa` binary = UNVERIFIED**, exit code 3. The script never
@@ -53,9 +71,10 @@ after-fix-loop results; do not merge them into one number.
   change the exit code.
 - Missing files count as not attempted, never as passes.
 - Passing `zepa check` proves the code type-checks, not that it does
-  what the prompt asked. A human (or a run-and-compare step) still
-  judges behavior. The MCP run tool executes only in untrusted mode, so behavior
-  judging stays manual for now.
+  what the prompt asked. `run_runtime.py` (above) covers behaviour
+  for the recorded solutions/examples and any new solutions to the
+  same tasks; behaviour beyond expected stdout (web dispatch in a
+  real project, package APIs) still needs human judging.
 
 Publish both numbers (with / without skills) or neither.
 

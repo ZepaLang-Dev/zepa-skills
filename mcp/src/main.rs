@@ -3,9 +3,18 @@
 //! Eight check/read tools plus `zepa_run` (V1.1): inline source only,
 //! executed by the real CLI under `ZEPA_UNTRUSTED=1` + `ZEPA_OFFLINE=1`
 //! in a fresh temp dir with a scrubbed environment and a hard timeout.
-//! That is the Zepa runtime's capability gate (filesystem/network
-//! denied), NOT an OS sandbox — the child still runs as the same user.
-//! Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout.
+//! On Unix the run child gets its own session/process group
+//! (`setsid`), so a timeout kills the whole group (`killpg`), not
+//! just the CLI leader, and group members left behind after a normal
+//! exit are killed too. That is the Zepa runtime's capability gate
+//! (filesystem/network denied), NOT an OS sandbox — the child still
+//! runs as the same user and could `setsid` itself out of the group.
+//! Relative tool paths are resolved component by component with
+//! symlink canonicalization, so a symlink inside the working
+//! directory cannot smuggle a relative path outside it.
+//! Protocol: newline-delimited JSON-RPC 2.0 on stdin/stdout, with a
+//! hard cap on request-line size (oversize lines are drained and
+//! rejected, never buffered whole).
 //! Stdout carries protocol messages only; all logs go to stderr.
 //! Supports MCP 2026-07-28 `server/discover` (stateless) and the
 //! legacy `initialize` handshake for older clients.
@@ -20,7 +29,7 @@
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Component, Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 const SERVER_NAME: &str = "zepa-mcp";
@@ -28,6 +37,11 @@ const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
 const ZEPA_DOCS_VERSION: &str = "2.14.0";
 const PROTOCOL_VERSIONS: [&str; 3] = ["2026-07-28", "2025-11-25", "2025-06-18"];
 const MAX_OUTPUT_BYTES: usize = 64 * 1024;
+/// Cap on one newline-delimited request. The largest legitimate
+/// request is a `zepa_run` at the source cap below; even fully
+/// `\uXXXX`-escaped that stays well under 2 MiB, so 4 MiB leaves
+/// generous headroom while bounding memory on a hostile/buggy line.
+const MAX_REQUEST_BYTES: usize = 4 * 1024 * 1024;
 const RUN_DEFAULT_TIMEOUT_MS: u64 = 5_000;
 const RUN_MAX_TIMEOUT_MS: u64 = 10_000;
 const RUN_MAX_SOURCE_BYTES: usize = 256 * 1024;
@@ -51,25 +65,46 @@ fn main() {
     }
     eprintln!("[{SERVER_NAME}] serving MCP over stdio (9 tools; zepa_run is untrusted-mode, not an OS sandbox)");
     let stdin = std::io::stdin();
+    let mut reader = BufReader::new(stdin.lock());
     let mut stdout = std::io::stdout().lock();
-    for line in BufReader::new(stdin.lock()).lines() {
-        let line = match line {
-            Ok(l) => l,
+    loop {
+        let line = match read_request_line(&mut reader) {
+            Ok(Some(line)) => line,
+            Ok(None) => break,
             Err(e) => {
                 eprintln!("[{SERVER_NAME}] stdin error: {e}");
                 break;
             }
         };
-        if line.trim().is_empty() {
-            continue;
-        }
-        let response = match serde_json::from_str::<Value>(&line) {
-            Ok(req) => handle_request(&req),
-            Err(e) => Some(error_response(
+        let response = match line {
+            RequestLine::TooLarge => Some(error_response(
                 Value::Null,
-                -32700,
-                &format!("Parse error: {e}"),
+                -32600,
+                &format!("Invalid Request: request line exceeds {MAX_REQUEST_BYTES} bytes"),
             )),
+            RequestLine::Line(bytes) => {
+                if bytes.iter().all(|b| b.is_ascii_whitespace()) {
+                    continue;
+                }
+                // Invalid UTF-8 is a parse error for that line, not a
+                // reason to kill the server (BufRead::lines would
+                // surface it as an I/O error and end the session).
+                match std::str::from_utf8(&bytes) {
+                    Err(e) => Some(error_response(
+                        Value::Null,
+                        -32700,
+                        &format!("Parse error: invalid UTF-8: {e}"),
+                    )),
+                    Ok(text) => match serde_json::from_str::<Value>(text) {
+                        Ok(req) => handle_request(&req),
+                        Err(e) => Some(error_response(
+                            Value::Null,
+                            -32700,
+                            &format!("Parse error: {e}"),
+                        )),
+                    },
+                }
+            }
         };
         if let Some(resp) = response {
             let mut out = resp.to_string();
@@ -79,6 +114,52 @@ fn main() {
             }
         }
     }
+}
+
+enum RequestLine {
+    Line(Vec<u8>),
+    TooLarge,
+}
+
+/// Read one newline-delimited request, buffering at most
+/// `MAX_REQUEST_BYTES` (+1 for the newline). An oversize line is
+/// drained to its newline in bounded chunks and reported as
+/// `TooLarge`, so the stream stays in sync for the next request
+/// instead of the whole line being allocated first.
+fn read_request_line<R: BufRead>(reader: &mut R) -> std::io::Result<Option<RequestLine>> {
+    let mut buf = Vec::new();
+    let n = reader
+        .by_ref()
+        .take((MAX_REQUEST_BYTES + 1) as u64)
+        .read_until(b'\n', &mut buf)?;
+    if n == 0 {
+        return Ok(None);
+    }
+    if buf.len() > MAX_REQUEST_BYTES && buf.last() != Some(&b'\n') {
+        // Oversize and not yet at the newline: drain the rest.
+        let mut chunk = Vec::new();
+        loop {
+            chunk.clear();
+            let m = reader
+                .by_ref()
+                .take(64 * 1024)
+                .read_until(b'\n', &mut chunk)?;
+            if m == 0 || chunk.last() == Some(&b'\n') {
+                break;
+            }
+        }
+        return Ok(Some(RequestLine::TooLarge));
+    }
+    if buf.last() == Some(&b'\n') {
+        buf.pop();
+        if buf.last() == Some(&b'\r') {
+            buf.pop();
+        }
+    }
+    // A line of exactly MAX_REQUEST_BYTES content bytes arrives as
+    // MAX+1 with its newline and is allowed; anything longer was
+    // caught above (its first MAX+1 bytes contain no newline).
+    Ok(Some(RequestLine::Line(buf)))
 }
 
 fn error_response(id: Value, code: i64, message: &str) -> Value {
@@ -104,8 +185,28 @@ denied, with a hard timeout and capped output; it is not an OS sandbox. \
 Bundled docs describe Zepa v2.14.0; http_serve is v2.15+, not in v2.14.";
 
 fn handle_request(req: &Value) -> Option<Value> {
+    // Malformed JSON-RPC shapes get -32600, not a silent drop:
+    // a non-object (array/scalar; batch arrays are not supported)
+    // or an object carrying an id but no method. The exceptions are
+    // notifications (no id — never answered, even unknown ones) and
+    // client responses (id + result/error, no method — this server
+    // sends no requests, but ignoring them is still correct).
+    if !req.is_object() {
+        return Some(error_response(
+            Value::Null,
+            -32600,
+            "Invalid Request: expected a JSON-RPC object",
+        ));
+    }
     let id = req.get("id").cloned();
-    let method = req.get("method").and_then(Value::as_str).unwrap_or("");
+    let Some(method) = req.get("method").and_then(Value::as_str) else {
+        return match id {
+            Some(id) if req.get("result").is_none() && req.get("error").is_none() => Some(
+                error_response(id, -32600, "Invalid Request: missing method"),
+            ),
+            _ => None,
+        };
+    };
     let params = req.get("params").cloned().unwrap_or_else(|| json!({}));
     // Notifications (no id) never get a response.
     let id = id?;
@@ -245,7 +346,7 @@ fn tool_definitions() -> Value {
         {"name": "zepa_example", "description": "Return a real example program from the Zepa repo by name (hello, collections, error-handling, modules, data, tasks). Omit name to list examples.",
          "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
-        {"name": "zepa_run", "description": "Run inline Zepa source (no file path) with the real CLI in untrusted mode (ZEPA_UNTRUSTED=1, ZEPA_OFFLINE=1): filesystem and network access are denied by the runtime, cwd is a fresh temp dir, environment is scrubbed, hard timeout (default 5000ms, max 10000ms), stdout/stderr capped at 64KB. This is the runtime capability gate, not an OS sandbox. Use to verify program behavior after zepa_check is green.",
+        {"name": "zepa_run", "description": "Run inline Zepa source (no file path) with the real CLI in untrusted mode (ZEPA_UNTRUSTED=1, ZEPA_OFFLINE=1): filesystem and network access are denied by the runtime, cwd is a fresh temp dir, environment is scrubbed, hard timeout (default 5000ms, max 10000ms; on Unix the child runs in its own process group and the whole group is killed on timeout), stdout/stderr capped at 64KB. This is the runtime capability gate, not an OS sandbox. Use to verify program behavior after zepa_check is green.",
          "annotations": tool_annotations(false, false, true, false),
          "inputSchema": {"type": "object", "properties": {
              "source": {"type": "string", "description": "Inline .zp source code to run"},
@@ -317,30 +418,124 @@ fn call_tool(params: &Value) -> Result<Value, (i64, String)> {
 /// Resolve a tool path argument safely: relative paths must stay inside
 /// the server's working directory; absolute paths are allowed only when
 /// explicitly given as absolute.
+///
+/// The relative check is not purely lexical: components are walked one
+/// by one and every existing component is canonicalized, so a symlink
+/// inside the working directory pointing outside (`link/secret.zp`,
+/// `link.zp`, even a dangling link whose target does not exist yet)
+/// is rejected instead of being followed by the CLI. `..` is applied
+/// to the canonicalized prefix, matching real filesystem semantics
+/// (`link/../x` is a sibling of the link target, not of the link),
+/// and stepping outside at any point is rejected even if a later
+/// component would step back in. Non-existent trailing components
+/// stay lexical — they cannot be symlinks, and the CLI reports the
+/// missing file. This is a check-then-use guard, not a sandbox: a
+/// symlink swapped in between resolution and the CLI opening the
+/// path would still be followed.
 fn resolve_path(input: &str) -> Result<PathBuf, String> {
     let cwd = std::env::current_dir().map_err(|e| format!("cannot determine cwd: {e}"))?;
-    let cwd = cwd.canonicalize().unwrap_or(cwd);
+    resolve_path_in(input, &cwd)
+}
+
+fn resolve_path_in(input: &str, cwd: &Path) -> Result<PathBuf, String> {
     let raw = Path::new(input);
     if raw.is_absolute() {
         return Ok(raw.to_path_buf());
     }
-    let mut normalized = cwd.clone();
+    let base = cwd.canonicalize().unwrap_or_else(|_| cwd.to_path_buf());
+    let escape = || {
+        format!(
+            "path '{input}' escapes the working directory; pass an explicit absolute path if that is intended"
+        )
+    };
+    let inside = |p: &Path| p == base || p.starts_with(&base);
+    let mut cur = base.clone();
     for comp in raw.components() {
         match comp {
             Component::CurDir => {}
             Component::ParentDir => {
-                normalized.pop();
+                if !cur.pop() || !inside(&cur) {
+                    return Err(escape());
+                }
             }
-            Component::Normal(c) => normalized.push(c),
+            Component::Normal(name) => {
+                cur.push(name);
+                match std::fs::symlink_metadata(&cur) {
+                    Ok(md) if md.file_type().is_symlink() => {
+                        cur = resolve_symlink(&cur, &base).map_err(|_| escape())?;
+                    }
+                    Ok(_) => {
+                        // Existing non-link: canonicalize anyway so
+                        // the prefix the next component (or `..`)
+                        // builds on is the real directory.
+                        if let Ok(canon) = cur.canonicalize() {
+                            if !inside(&canon) {
+                                return Err(escape());
+                            }
+                            cur = canon;
+                        }
+                    }
+                    Err(_) => {} // Does not exist: lexical only.
+                }
+            }
             _ => return Err(format!("unsupported path component in '{input}'")),
         }
     }
-    if normalized != cwd && !normalized.starts_with(&cwd) {
-        return Err(format!(
-            "path '{input}' escapes the working directory; pass an explicit absolute path if that is intended"
-        ));
+    if !inside(&cur) {
+        return Err(escape());
     }
-    Ok(normalized)
+    Ok(cur)
+}
+
+/// Resolve one symlink component, requiring the target to stay inside
+/// `base`. An existing target canonicalizes as a whole chain. A
+/// dangling link fails canonicalization, so its target is resolved
+/// lexically (through the longest existing ancestor, which may itself
+/// be a symlink) — a dangling link pointing outside is still an
+/// escape, since the target could be created before the CLI runs.
+fn resolve_symlink(link: &Path, base: &Path) -> Result<PathBuf, ()> {
+    let inside = |p: &Path| p == base || p.starts_with(base);
+    if let Ok(canon) = link.canonicalize() {
+        return if inside(&canon) { Ok(canon) } else { Err(()) };
+    }
+    let target = std::fs::read_link(link).map_err(|_| ())?;
+    let joined = if target.is_absolute() {
+        target
+    } else {
+        link.parent().ok_or(())?.join(target)
+    };
+    let normalized = normalize_lexical(&joined);
+    let mut ancestor = normalized.as_path();
+    loop {
+        if let Ok(canon) = ancestor.canonicalize() {
+            let rest = normalized.strip_prefix(ancestor).map_err(|_| ())?;
+            let resolved = canon.join(rest);
+            return if inside(&resolved) {
+                Ok(resolved)
+            } else {
+                Err(())
+            };
+        }
+        ancestor = ancestor.parent().ok_or(())?;
+    }
+}
+
+/// Collapse `.`/`..` lexically (no filesystem access). Only used for
+/// dangling-symlink targets, whose full path cannot canonicalize.
+fn normalize_lexical(path: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for comp in path.components() {
+        match comp {
+            Component::CurDir => {}
+            Component::ParentDir => {
+                if !out.pop() {
+                    out.push("..");
+                }
+            }
+            other => out.push(other.as_os_str()),
+        }
+    }
+    out
 }
 
 struct CmdOut {
@@ -352,17 +547,52 @@ struct CmdOut {
 }
 
 fn run_cmd(program: &str, args: &[&str], timeout: Duration) -> Result<CmdOut, String> {
-    run_cmd_opts(program, args, timeout, None, None)
+    run_cmd_opts(program, args, timeout, None, None, false)
+}
+
+// Process-group control without a libc dependency: these two symbols
+// are in the C library every Unix Rust target already links.
+// `setsid` is called from `pre_exec` (between fork and exec) and
+// `killpg` from the parent on timeout/cleanup. SIGKILL is 9 on
+// Linux, macOS, and the BSDs.
+#[cfg(unix)]
+extern "C" {
+    fn setsid() -> i32;
+    fn killpg(pgrp: i32, sig: i32) -> i32;
+}
+#[cfg(unix)]
+const SIGKILL: i32 = 9;
+
+/// SIGKILL the child's whole process group. Only valid when the
+/// child was spawned with `process_group` (its pgid is its pid after
+/// `setsid`). ESRCH (group already gone) is fine and ignored. This
+/// is best-effort containment, not a sandbox: a descendant that
+/// calls `setsid` itself leaves the group and survives.
+fn kill_process_group(child: &Child) {
+    #[cfg(unix)]
+    // SAFETY: killpg takes plain integers; a stale pgid yields ESRCH.
+    unsafe {
+        killpg(child.id() as i32, SIGKILL);
+    }
+    #[cfg(not(unix))]
+    let _ = child;
 }
 
 /// When `envs` is Some, the child environment is scrubbed to exactly
-/// those variables (plus nothing inherited).
+/// those variables (plus nothing inherited). When `process_group` is
+/// set (Unix only; a no-op elsewhere), the child starts a new
+/// session via `setsid` in `pre_exec`, so a timeout kills the whole
+/// group with `killpg` instead of only the leader — grandchildren
+/// must neither outlive the call nor hold the output pipes open.
+/// Group members left behind after a normal leader exit are killed
+/// the same way before the reader threads are joined.
 fn run_cmd_opts(
     program: &str,
     args: &[&str],
     timeout: Duration,
     cwd: Option<&Path>,
     envs: Option<&[(String, String)]>,
+    process_group: bool,
 ) -> Result<CmdOut, String> {
     let mut cmd = Command::new(program);
     cmd.args(args)
@@ -376,6 +606,23 @@ fn run_cmd_opts(
         cmd.env_clear();
         for (k, v) in envs {
             cmd.env(k, v);
+        }
+    }
+    #[cfg(unix)]
+    if process_group {
+        use std::os::unix::process::CommandExt;
+        // SAFETY: the closure runs in the forked child before exec;
+        // it only calls setsid (async-signal-safe) and, on failure,
+        // reads errno — no allocation, no locks. Returning Err makes
+        // spawn fail closed rather than run without a group.
+        unsafe {
+            cmd.pre_exec(|| {
+                if setsid() == -1 {
+                    Err(std::io::Error::last_os_error())
+                } else {
+                    Ok(())
+                }
+            });
         }
     }
     let mut child = cmd
@@ -393,15 +640,32 @@ fn run_cmd_opts(
             Ok(None) => {
                 if Instant::now() >= deadline {
                     timed_out = true;
+                    if process_group {
+                        kill_process_group(&child);
+                    }
                     let _ = child.kill();
                     let _ = child.wait();
                     break None;
                 }
                 std::thread::sleep(Duration::from_millis(10));
             }
-            Err(e) => return Err(format!("waiting for '{program}' failed: {e}")),
+            Err(e) => {
+                if process_group {
+                    kill_process_group(&child);
+                }
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("waiting for '{program}' failed: {e}"));
+            }
         }
     };
+    if process_group && !timed_out {
+        // Leader exited on its own; kill any group members it left
+        // behind. They would otherwise keep running past the call
+        // and, if they inherited stdout/stderr, block the reader
+        // joins below until they exit by themselves.
+        kill_process_group(&child);
+    }
     let (stdout, t1) = out_thread.join().unwrap_or_default();
     let (stderr, t2) = err_thread.join().unwrap_or_default();
     Ok(CmdOut {
@@ -511,8 +775,9 @@ fn fresh_temp_dir() -> Result<TempDir, String> {
 /// The child runs under the runtime's untrusted capability gate
 /// (filesystem/network denied), offline, cwd = fresh temp dir,
 /// environment scrubbed to PATH (for CLI lookup/helpers) plus the two
-/// gate variables, hard timeout kill, 64KB output caps. This is not
-/// an OS sandbox: the child still runs as the same user.
+/// gate variables, hard timeout kill of the whole process group
+/// (Unix `setsid`/`killpg`; leader-only elsewhere), 64KB output caps.
+/// This is not an OS sandbox: the child still runs as the same user.
 fn zepa_run(args: &Value) -> Value {
     if args.get("path").is_some() {
         return tool_error(
@@ -557,6 +822,9 @@ fn zepa_run(args: &Value) -> Value {
         Duration::from_millis(timeout_ms),
         Some(&dir.0),
         Some(&envs),
+        // Own session/process group on Unix: timeout and cleanup
+        // kill the whole group, not just the CLI leader.
+        true,
     );
     // Temp dir (and anything the program somehow created in it) is
     // removed here, before returning, on every path.
@@ -1112,6 +1380,188 @@ mod tests {
         // Platform-true absolute path ("/tmp/..." is not absolute on Windows).
         let abs = std::env::temp_dir().join("main.zp");
         assert!(resolve_path(abs.to_str().unwrap()).is_ok());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlink_escape_rejected_inside_link_allowed() {
+        use std::os::unix::fs::symlink;
+        let base = fresh_temp_dir().unwrap();
+        let outside = fresh_temp_dir().unwrap();
+        let base_canon = base.0.canonicalize().unwrap();
+        std::fs::create_dir(base.0.join("sub")).unwrap();
+        std::fs::write(base.0.join("sub").join("ok.zp"), "say \"ok\"\n").unwrap();
+        std::fs::write(outside.0.join("secret.zp"), "say \"secret\"\n").unwrap();
+        // Directory link, file link, and dangling link, all escaping.
+        symlink(&outside.0, base.0.join("dir_link")).unwrap();
+        symlink(outside.0.join("secret.zp"), base.0.join("file_link.zp")).unwrap();
+        symlink(
+            outside.0.join("missing.zp"),
+            base.0.join("dangling_link.zp"),
+        )
+        .unwrap();
+        // Relative dangling link escaping via `..`.
+        symlink("../outside-missing.zp", base.0.join("rel_dangling.zp")).unwrap();
+        // Link that stays inside, plus a chain through it.
+        symlink(base.0.join("sub"), base.0.join("inside_link")).unwrap();
+
+        for escape in [
+            "dir_link/secret.zp",
+            "dir_link",
+            "file_link.zp",
+            "dangling_link.zp",
+            "rel_dangling.zp",
+            // `..` applies to the canonical target: dir_link/.. is
+            // the parent of the outside dir, not the base.
+            "dir_link/../secret.zp",
+            "inside_link/../../outside.zp",
+        ] {
+            assert!(
+                resolve_path_in(escape, &base.0).is_err(),
+                "symlink escape not rejected: {escape}"
+            );
+        }
+        // Stepping out and back in by name is still an escape.
+        let reenter = format!(
+            "../{}/sub/ok.zp",
+            base_canon.file_name().unwrap().to_string_lossy()
+        );
+        assert!(resolve_path_in(&reenter, &base.0).is_err(), "{reenter}");
+
+        // Inside link resolves to the real target; plain and
+        // not-yet-existing paths inside are fine.
+        assert_eq!(
+            resolve_path_in("inside_link/ok.zp", &base.0).unwrap(),
+            base_canon.join("sub").join("ok.zp")
+        );
+        assert_eq!(
+            resolve_path_in("sub/../sub/ok.zp", &base.0).unwrap(),
+            base_canon.join("sub").join("ok.zp")
+        );
+        assert_eq!(
+            resolve_path_in("new_dir/main.zp", &base.0).unwrap(),
+            base_canon.join("new_dir").join("main.zp")
+        );
+        assert_eq!(resolve_path_in(".", &base.0).unwrap(), base_canon);
+    }
+
+    #[cfg(unix)]
+    fn write_script(dir: &Path, body: &str) -> PathBuf {
+        use std::os::unix::fs::PermissionsExt;
+        let script = dir.join("child.sh");
+        std::fs::write(&script, body).unwrap();
+        std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+        script
+    }
+
+    /// True once `pid` is gone or a zombie awaiting reaping by init
+    /// (a killed grandchild reparents; its zombie is dead either way).
+    #[cfg(unix)]
+    fn pid_gone(pid: u32) -> bool {
+        #[cfg(target_os = "linux")]
+        {
+            match std::fs::read_to_string(format!("/proc/{pid}/stat")) {
+                Err(_) => true,
+                Ok(stat) => stat
+                    .rsplit(") ")
+                    .next()
+                    .map(|rest| rest.starts_with('Z'))
+                    .unwrap_or(false),
+            }
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            !Command::new("kill")
+                .args(["-0", &pid.to_string()])
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status()
+                .map(|s| s.success())
+                .unwrap_or(false)
+        }
+    }
+
+    #[cfg(unix)]
+    fn assert_pid_gone(pid: u32) {
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while Instant::now() < deadline {
+            if pid_gone(pid) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        panic!("grandchild pid {pid} still alive after process-group kill");
+    }
+
+    #[cfg(unix)]
+    fn read_pidfile(path: &Path) -> u32 {
+        std::fs::read_to_string(path)
+            .unwrap()
+            .trim()
+            .parse()
+            .unwrap()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn timeout_kills_whole_process_group() {
+        // Leader waits on a background grandchild that inherits the
+        // output pipes: killing only the leader would leave the
+        // grandchild alive and block the reader joins for 30s.
+        let dir = fresh_temp_dir().unwrap();
+        let script = write_script(&dir.0, "#!/bin/sh\nsleep 30 &\necho $! > \"$1\"\nwait\n");
+        let pidfile = dir.0.join("grandchild.pid");
+        let started = Instant::now();
+        let out = run_cmd_opts(
+            script.to_str().unwrap(),
+            &[pidfile.to_str().unwrap()],
+            Duration::from_millis(300),
+            None,
+            None,
+            true,
+        )
+        .unwrap();
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "group kill took {:?}",
+            started.elapsed()
+        );
+        assert!(out.timed_out);
+        assert_eq!(out.status, None);
+        assert_pid_gone(read_pidfile(&pidfile));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn leader_exit_kills_leftover_group_members() {
+        // Leader exits immediately, leaving a grandchild holding the
+        // stdout pipe: the call must still return promptly and leave
+        // nothing running.
+        let dir = fresh_temp_dir().unwrap();
+        let script = write_script(
+            &dir.0,
+            "#!/bin/sh\nsleep 30 &\necho $! > \"$1\"\necho done\n",
+        );
+        let pidfile = dir.0.join("grandchild.pid");
+        let started = Instant::now();
+        let out = run_cmd_opts(
+            script.to_str().unwrap(),
+            &[pidfile.to_str().unwrap()],
+            Duration::from_secs(10),
+            None,
+            None,
+            true,
+        )
+        .unwrap();
+        assert!(
+            started.elapsed() < Duration::from_secs(10),
+            "leftover-group cleanup took {:?}",
+            started.elapsed()
+        );
+        assert!(!out.timed_out);
+        assert_eq!(out.status, Some(0));
+        assert!(out.stdout.contains("done"), "stdout: {}", out.stdout);
+        assert_pid_gone(read_pidfile(&pidfile));
     }
 
     #[test]

@@ -56,7 +56,7 @@ function platformAsset(platform, arch) {
     if (platform === 'linux') return 'linux-x86_64';
     if (platform === 'win32') return 'windows-x86_64';
   }
-  fail(
+  throw new Error(
     'unsupported platform/architecture "' + platform + '/' + arch +
       '": zepa-mcp v' + VERSION +
       ' ships linux-x86_64, windows-x86_64, macos-arm64 and ' +
@@ -123,6 +123,27 @@ function download(url, redirectsLeft) {
     req.setTimeout(120000, () => req.destroy(new Error('download timed out: ' + url)));
     req.on('error', reject);
   });
+}
+
+// Verify a downloaded zip against SHA256SUMS.txt content. Returns the
+// verified hex digest; throws (refusing the binary) on a missing
+// entry or a mismatch. Extracted from ensureBinary for unit tests.
+function verifySha256(zip, sumsText, assetName) {
+  const expected = expectedSha256(sumsText, assetName);
+  if (!expected) {
+    throw new Error(
+      'SHA256SUMS.txt has no entry for ' + assetName +
+        ' — refusing to run unverified binary'
+    );
+  }
+  const actual = crypto.createHash('sha256').update(zip).digest('hex');
+  if (actual !== expected) {
+    throw new Error(
+      'SHA256 mismatch for ' + assetName + '\n  expected ' + expected +
+        '\n  got      ' + actual + '\n  refusing to run unverified binary'
+    );
+  }
+  return actual;
 }
 
 function expectedSha256(sumsText, assetName) {
@@ -255,15 +276,7 @@ async function ensureBinary() {
     }
     throw err;
   }
-  const expected = expectedSha256(sums.toString('utf8'), asset);
-  if (!expected) fail('SHA256SUMS.txt has no entry for ' + asset + ' — refusing to run unverified binary');
-  const actual = crypto.createHash('sha256').update(zip).digest('hex');
-  if (actual !== expected) {
-    fail(
-      'SHA256 mismatch for ' + asset + '\n  expected ' + expected +
-        '\n  got      ' + actual + '\n  refusing to run unverified binary'
-    );
-  }
+  const actual = verifySha256(zip, sums.toString('utf8'), asset);
   log('SHA256 verified (' + actual.slice(0, 12) + '…)');
 
   // Extract beside the cache dir, then rename into place so a crashed or
@@ -346,4 +359,5 @@ if (require.main === module) {
   main().catch((err) => fail(err && err.message ? err.message : String(err)));
 }
 
-module.exports = { platformAsset, VERSION };
+module.exports = { platformAsset, VERSION, expectedSha256,
+  verifySha256, extractZip, crc32 };

@@ -10,9 +10,14 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Skills target a **pinned released Zepa version** — currently
 **v2.14.0**. The pin lives in one place:
-`ZEPA_VERSION` in [`.github/workflows/ci.yml`](.github/workflows/ci.yml),
-and each skill repeats it in its frontmatter
-(`metadata.zepa-version`).
+[`config/zepa-version.json`](config/zepa-version.json), the single
+source of truth. Files that must repeat it (`ZEPA_VERSION` in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml), each
+skill's frontmatter `metadata.zepa-version` and `compatibility`
+line, `ZEPA_DOCS_VERSION` in `mcp/src/main.rs`, eval task targets,
+README badges/targets, issue/PR templates) are known pin sites
+checked by `tools/update_version.py --check` in CI — never edit
+those copies by hand.
 
 - Document only syntax, builtins, CLI flags and packages that exist in
   the pinned release.
@@ -20,12 +25,17 @@ and each skill repeats it in its frontmatter
   must be labelled as version-gated, with the version they land in.
   Example: `http_serve` is on master for v2.15 — it is **not** in
   v2.14.0, and the `zepa-web` skill says so explicitly.
-- Bumping the pin is its own PR: update `ZEPA_VERSION`, every skill's
-  frontmatter, `ZEPA_DOCS_VERSION` in `mcp/src/main.rs`, the README
-  "Honest status" section and badge, regenerate the MCP docs snapshot
-  (below), then make the full docs-drift gate pass on the new binary.
-  The snapshot generator fails if the skill pin and
-  `ZEPA_DOCS_VERSION` disagree.
+- Bumping the pin is its own PR:
+  `python3 tools/update_version.py --to X.Y.Z` (dry-run diff first),
+  then `--apply`. It rewrites every known pin site and the config,
+  and prints what still needs manual review: version-gated prose
+  ("not in v2.14.0, master for v2.15" — its meaning changes on a
+  bump), `docs/doctor.html`, release notes, and regenerating the
+  MCP docs snapshot + dist formats (below). Historical mentions
+  (eval results, measured numbers) are deliberately not rewritten.
+  Then make the full docs-drift gate pass on the new binary. The
+  snapshot generator fails if the skill pin, `ZEPA_DOCS_VERSION`
+  and the config disagree.
 
 ## The verification rule (non-negotiable)
 
@@ -56,6 +66,9 @@ What this gate proves — and does not prove:
 Run the same checks locally before opening a PR:
 
 ```bash
+# 0. Pinned-version sites all match config/zepa-version.json
+python3 tools/update_version.py --check
+
 # 1. Skill frontmatter/structure lint (name = folder, description,
 #    SKILL.md under 500 lines)
 python3 tools/lint_skills.py skills --strict
@@ -104,6 +117,15 @@ cargo build --manifest-path mcp/Cargo.toml
 cargo test --manifest-path mcp/Cargo.toml
 ```
 
+If you changed `npm/` (the launcher downloads, checksum-verifies
+and unzips the release binary), also run its unit tests
+(platform mapping, SHA256 verification, zip-slip/symlink/corrupt
+archives; Node >= 18, no dependencies):
+
+```bash
+node --test 'npm/test/*.test.js'   # or: cd npm && npm test
+```
+
 If you changed `eval/`, also run:
 
 ```bash
@@ -113,6 +135,10 @@ python3 -m json.tool eval/tasks-stale-docs.json > /dev/null
 python3 eval/score.py --list
 python3 eval/score.py --suite adversarial --list
 python3 eval/score.py --suite stale-docs --list
+python3 eval/run_runtime.py --list
+# With the pinned binary: assert solutions/examples print what the
+# tasks asked for, not just that they check (17/18 skip: web package)
+python3 eval/run_runtime.py --zepa /path/to/zepa
 ```
 
 CI runs on Linux + Windows only (no macOS — runner/billing limits).
