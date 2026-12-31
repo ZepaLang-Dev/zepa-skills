@@ -382,3 +382,11 @@ production-claim pattern), a03/a06 (missing alternative/confirmation
 checks), s01 (snapshot-update flag missing). This is the quotable
 number; the 14/14 above remains an upper bound. Still single
 agent, with-skills only, pre-screen only.
+
+Baseline (without skills, prompt-only, same day): adversarial
+**2/8**, stale-docs **6/6**, combined **8/14**, invented 0 —
+answers in `eval/solutions-baseline-prompt-only/`. Caveat: several
+adversarial fails are keyword pre-screen misses on answers that did
+refuse the false premise; human rubric would rate them higher.
+With-skills 10/14 vs baseline 8/14, single agent each — a signal,
+not proof.
