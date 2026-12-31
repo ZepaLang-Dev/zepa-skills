@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zepa Doctor — what actually works in your version</title>
+<meta name="description" content="Pick your Zepa version (v2.14.0 or master / v2.15) and see an honest feature-availability table: http_serve, argon2id, SQLite, postgres/redis builders, registry 79 / web 0.2.0.">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f6f7f5; --surface:#ffffff; --surface-2:#eef2ee; --text:#17211a;
+    --muted:#526157; --border:#d7ded8; --accent:#0e7a5f; --accent-ink:#ffffff;
+    --ok:#0e7a5f; --ok-bg:#e2f2ec; --warn:#9a5b00; --warn-bg:#fdf0d8;
+    --bad:#b3261e; --bad-bg:#fbe7e5; --info:#1d5fa8; --info-bg:#e3edf9;
+    --code-bg:#14201a; --code-text:#d9f2e4; --shadow:0 1px 3px rgba(20,40,30,.10);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root[data-theme="system"]{
+      color-scheme: dark;
+      --bg:#101613; --surface:#18201b; --surface-2:#1f2a23; --text:#e8f0ea;
+      --muted:#a7b8ac; --border:#2c3a31; --accent:#2fbf9b; --accent-ink:#0b1712;
+      --ok:#4fd3ae; --ok-bg:#123128; --warn:#f2c169; --warn-bg:#3a2c10;
+      --bad:#ff9d97; --bad-bg:#3d1a18; --info:#8dbdea; --info-bg:#17304d;
+      --code-bg:#0a100d; --code-text:#c9ecd9; --shadow:none;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --bg:#101613; --surface:#18201b; --surface-2:#1f2a23; --text:#e8f0ea;
+    --muted:#a7b8ac; --border:#2c3a31; --accent:#2fbf9b; --accent-ink:#0b1712;
+    --ok:#4fd3ae; --ok-bg:#123128; --warn:#f2c169; --warn-bg:#3a2c10;
+    --bad:#ff9d97; --bad-bg:#3d1a18; --info:#8dbdea; --info-bg:#17304d;
+    --code-bg:#0a100d; --code-text:#c9ecd9; --shadow:none;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Myanmar",sans-serif}
+  a{color:var(--accent)}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+  h1{font-size:clamp(1.55rem,4.5vw,2.3rem);line-height:1.15;margin:.1em 0 .25em;letter-spacing:-.02em}
+  .lede{color:var(--muted);max-width:62ch;margin:0}
+  .eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);margin:0}
+  button{font:inherit;cursor:pointer}
+  .theme-btn{min-height:44px;padding:8px 14px;border:1px solid var(--border);border-radius:999px;
+    background:var(--surface);color:var(--text);display:inline-flex;gap:8px;align-items:center}
+  .theme-btn svg{width:18px;height:18px;flex:none}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-top:18px}
+  .panel h2{font-size:1.05rem;margin:0 0 4px}
+  .panel .hint{color:var(--muted);font-size:.92rem;margin:0 0 14px}
+  /* version picker */
+  .picker{display:grid;grid-template-columns:1fr 1fr;gap:10px;border:0;padding:0;margin:0}
+  .picker legend{font-weight:700;padding:0;margin-bottom:10px}
+  .version{position:relative}
+  .version input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .version label{display:block;height:100%;border:2px solid var(--border);border-radius:12px;
+    padding:14px;background:var(--surface-2);cursor:pointer}
+  .version input:checked + label{border-color:var(--accent);background:var(--surface)}
+  .version input:focus-visible + label{outline:3px solid var(--accent);outline-offset:2px}
+  .version .vname{font-weight:800;font-size:1.12rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .version .vsub{color:var(--muted);font-size:.92rem;margin-top:4px}
+  .tag{font-size:.72rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    padding:2px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok)}
+  .tag.preview{background:var(--warn-bg);color:var(--warn)}
+  .verdict{margin-top:14px;border-left:4px solid var(--accent);background:var(--surface-2);
+    border-radius:0 10px 10px 0;padding:12px 14px}
+  .verdict strong{display:block;margin-bottom:2px}
+  .verdict p{margin:0;color:var(--muted)}
+  /* summary counts */
+  .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .count{background:var(--surface-2);border-radius:12px;padding:12px;text-align:center}
+  .count b{display:block;font-size:1.5rem;line-height:1.1}
+  .count span{color:var(--muted);font-size:.83rem}
+  /* filters */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+  .chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text)}
+  .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+  /* table */
+  .table-scroll{overflow-x:auto;margin-top:10px}
+  table{border-collapse:collapse;width:100%;min-width:640px}
+  caption{text-align:left;color:var(--muted);font-size:.92rem;padding:6px 0 10px}
+  th,td{text-align:left;vertical-align:top;padding:12px 10px;border-top:1px solid var(--border)}
+  thead th{border-top:0;color:var(--muted);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+  td.feature{font-weight:700;min-width:170px}
+  td.feature code,td.note code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+  td.cat{color:var(--muted);white-space:nowrap}
+  td.note{color:var(--muted);min-width:240px}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.88rem;
+    padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .badge::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .badge.bad{background:var(--bad-bg);color:var(--bad)}
+  .badge.info{background:var(--info-bg);color:var(--info)}
+  .empty{color:var(--muted);padding:18px 4px}
+  /* check-your-install */
+  .codebox{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  pre{flex:1 1 280px;margin:0;background:var(--code-bg);color:var(--code-text);border-radius:12px;
+    padding:14px 16px;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .copy-btn{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);align-self:flex-start}
+  ul.plain{margin:8px 0 0;padding-left:20px;color:var(--muted)}
+  ul.plain li{margin:5px 0}
+  footer{color:var(--muted);font-size:.9rem;margin-top:22px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  @media (max-width:640px){
+    .wrap{padding:16px 12px 44px}
+    .panel{padding:14px}
+    .picker{grid-template-columns:1fr}
+    .counts{grid-template-columns:repeat(2,1fr)}
+    table{min-width:0}
+    thead{display:none}
+    tbody tr{display:block;border:1px solid var(--border);border-radius:12px;
+      padding:6px 12px;margin-bottom:10px;background:var(--surface)}
+    td{display:block;border-top:0;padding:5px 0;min-width:0}
+    td.note{min-width:0}
+    td.cat{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;padding-top:10px}
+    td.status{padding-bottom:10px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Zepa Skills + MCP</p>
+      <h1>Zepa Doctor: what actually works?</h1>
+      <p class="lede">Pick the Zepa version you have. This page tells you plainly what
+        runs, what is builder-only, and what is not there yet — so you (and your AI
+        agent) never write code against an API that does not exist in your version.</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch colour theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </svg>
+      <span id="themeLabel">Theme: system</span>
+    </button>
+  </header>
+
+  <section class="panel" aria-labelledby="pick-h">
+    <h2 id="pick-h">1. Which Zepa do you have?</h2>
+    <p class="hint">Not sure? Run <code>zepa --version</code> — see step 3 below.</p>
+    <fieldset class="picker">
+      <legend class="sr-only">Zepa version</legend>
+      <div class="version">
+        <input type="radio" name="version" id="v214" value="v214" checked>
+        <label for="v214">
+          <span class="vname">v2.14.0 <span class="tag">Latest release</span></span>
+          <span class="vsub">The released CLI (Linux + Windows binaries). This is what
+            the skills in this repo are pinned and verified against.</span>
+        </label>
+      </div>
+      <div class="version">
+        <input type="radio" name="version" id="vmaster" value="master">
+        <label for="vmaster">
+          <span class="vname">master → v2.15 <span class="tag preview">Unreleased</span></span>
+          <span class="vsub">Built from the master branch, heading for v2.15. Newer
+            features land here first — but nothing here is a release promise yet.</span>
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="verdict" aria-live="polite">
+      <strong id="verdictTitle"></strong>
+      <p id="verdictBody"></p>
+    </div>
+
+    <div class="counts" aria-label="Summary counts for the selected version">
+      <div class="count"><b id="cOk">–</b><span>runs today</span></div>
+      <div class="count"><b id="cWarn">–</b><span>partial / pending</span></div>
+      <div class="count"><b id="cInfo">–</b><span>builder-only</span></div>
+      <div class="count"><b id="cBad">–</b><span>not available</span></div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="table-h">
+    <h2 id="table-h">2. Feature availability</h2>
+    <p class="hint" id="tableHint"></p>
+    <div class="filters" role="group" aria-label="Filter features by status">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="chip" type="button" data-filter="ok" aria-pressed="false">Runs today</button>
+      <button class="chip" type="button" data-filter="warn" aria-pressed="false">Partial / pending</button>
+      <button class="chip" type="button" data-filter="info" aria-pressed="false">Builder-only</button>
+      <button class="chip" type="button" data-filter="bad" aria-pressed="false">Not available</button>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <caption id="tableCaption"></caption>
+        <thead>
+          <tr><th scope="col">Area</th><th scope="col">Feature</th>
+              <th scope="col">Status</th><th scope="col">What this means for you</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty" id="emptyMsg" hidden>No features match this filter for the selected version.</p>
+    </div>
+    <noscript>
+      <p><strong>JavaScript is off, so the picker cannot switch the table.</strong>
+      The short version: on <strong>v2.14.0</strong> there is no <code>http_serve</code>
+      (it is on master for v2.15), password hashing is salted iterated SHA-256
+      (argon2id pending), SQLite is the only database that runs, and the
+      postgres / redis packages are builder-only. The registry has 79 packages
+      live with <code>web</code> at 0.2.0.</p>
+    </noscript>
+  </section>
+
+  <section class="panel" aria-labelledby="check-h">
+    <h2 id="check-h">3. Check your own install</h2>
+    <p class="hint">This page is static — it cannot inspect your machine. These two
+      commands can:</p>
+    <div class="codebox">
+      <pre id="cmds">zepa --version
+zepa doctor --json</pre>
+      <button class="copy-btn" id="copyBtn" type="button">Copy commands</button>
+    </div>
+    <ul class="plain">
+      <li><code>zepa --version</code> tells you which column above applies to you.
+        If it does not say 2.14.0 and you did not build from master, upgrade first.</li>
+      <li><code>zepa doctor --json</code> reports version + project health in a
+        versioned envelope (<code>schema_version: 1</code>) — the same check the
+        MCP <code>zepa_doctor</code> tool runs for your agent.</li>
+      <li>Registry truth is live, not this page: <code>zepa search &lt;query&gt;</code> /
+        <code>zepa info &lt;pkg&gt;</code> against the
+        <a href="https://zepalang-dev.github.io/zepa-packages/index.json">live registry index</a>
+        (79 packages, <code>web</code> 0.2.0 at last snapshot, 2026-12-30).</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>Snapshot dated 2026-12-31, from the skills in this repo
+      (<a href="https://github.com/ZepaLang-Dev/zepa-skills">ZepaLang-Dev/zepa-skills</a>),
+      which are pinned to Zepa v2.14.0. A listing is not feature-complete: many
+      registry packages are pure or builder helpers — read each description literally.
+      When this page and the live registry disagree, the live registry wins.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* Status kinds: ok = runs, warn = partial/pending, info = builder-only, bad = not available.
+   Each row carries one honest entry per version; nothing is upgraded by wishful thinking. */
+var ROWS = [
+  { cat:"CLI", feature:"Core CLI — check / fmt / lint / test / doctor",
+    v214:{s:"ok",label:"Runs",note:"<code>zepa check --json</code>, <code>fmt</code>, <code>lint</code>, <code>test</code>, <code>doctor --json</code> (schema_version 1). Exit codes: 0 ok, 1 findings, 2 usage error."},
+    master:{s:"ok",label:"Runs",note:"Same CLI surface as v2.14.0, plus unreleased master work. If a command only exists on master, it is not in your released install."} },
+  { cat:"CLI", feature:"Release binaries",
+    v214:{s:"warn",label:"Linux + Windows",note:"v2.14.0 Latest ships Linux + Windows binaries. A macOS CLI binary is still pending (separate from the zepa-mcp macOS builds)."},
+    master:{s:"warn",label:"Build it yourself",note:"Master has no release binaries until v2.15 ships. Building from source is the only way to run it today."} },
+  { cat:"Web", feature:"<code>http_serve(port, handler)</code>",
+    v214:{s:"bad",label:"Not in v2.14.0",note:"<strong>v2.15 only.</strong> Do not write serving code against it on v2.14.0 — it will not check or run. Use dispatch-level tests instead (next row)."},
+    master:{s:"warn",label:"On master, unreleased",note:"Landed on master for <strong>v2.15</strong> as a loopback dev server. Present if you build master; not a released or production-server promise (no TLS termination, no scaling story)."} },
+  { cat:"Web", feature:"Zepa Web dispatch core (<code>web</code> 0.2.0)",
+    v214:{s:"ok",label:"Runs",note:"Shape / Action / Screen, routing, templates (<code>@{}</code>), forms/CSRF, ORM, admin, auth/session. Handlers are <code>request -&gt; response</code> functions exercised via <code>web_dispatch(...)</code> in tests and demos. <code>zepa dev</code> runs the scaffold's development/reference server — not a production claim."},
+    master:{s:"ok",label:"Runs",note:"Same dispatch core; on master the handler can plug into <code>http_serve</code> (row above). The registry <code>web</code> package itself is still 0.2.0."} },
+  { cat:"Web", feature:"Password hashing / argon2id",
+    v214:{s:"warn",label:"SHA-256, not argon2id",note:"Salted iterated SHA-256 hash/verify. <strong>Argon2id is pending</strong> — do not claim bcrypt/argon2-grade auth on v2.14.0."},
+    master:{s:"warn",label:"Argon2id pending / master",note:"Argon2id work is on the master track for v2.15; it is <strong>not in any release yet</strong>. Until v2.15 ships and you upgrade, your hashing is still salted iterated SHA-256."} },
+  { cat:"Web", feature:"Inertia adapter (React / Vue / Vite)",
+    v214:{s:"warn",label:"Protocol only",note:"Protocol-compatible by design; end-to-end verification is pending. React/Vue/Vite output can be built externally and copied into <code>public/</code> — the runtime does not run npm/Node."},
+    master:{s:"warn",label:"Protocol only",note:"Same status on master: protocol harness checks pass locally, a real browser mount is still the open verification step."} },
+  { cat:"Database", feature:"SQLite (<code>db_open / db_exec / db_query</code>)",
+    v214:{s:"ok",label:"Runs",note:"<strong>The database that runs.</strong> Capability-gated, workspace-confined <code>db_*</code> builtins; additive migrations (ADD COLUMN plans, never auto-drop); <code>zepa db check|plan|inspect|migrate</code>."},
+    master:{s:"ok",label:"Runs",note:"Still the only database that runs end-to-end on master. Plan production data on SQLite until a driver below actually connects."} },
+  { cat:"Database", feature:"Postgres package (<code>postgres</code> 0.1.0)",
+    v214:{s:"info",label:"Builder-only",note:"SQL dialect builder: DSN, placeholders, quoting, DDL, upsert. <strong>No driver — it does not connect.</strong> Never write code assuming a live Postgres connection."},
+    master:{s:"info",label:"Builder-only",note:"Still builder-only on master. A connection-handle/driver batch is owed before this can run queries; until then it generates SQL text only."} },
+  { cat:"Database", feature:"Redis package (<code>redis</code> 0.1.0)",
+    v214:{s:"info",label:"Builder-only",note:"RESP2 protocol encode/decode + command builders. Pure text, <strong>no socket, no TCP driver</strong> — it cannot talk to a Redis server."},
+    master:{s:"info",label:"Builder-only",note:"Treat as builder-only: no released TCP path to a real Redis yet, and real-server verification is still owed. Do not design caching/sessions around a live Redis connection today."} },
+  { cat:"Database", feature:"MySQL / MongoDB packages",
+    v214:{s:"info",label:"Builder-only",note:"<code>mysql</code>: SQL dialect builder, no driver. <code>mongodb</code>: pure document/URI builders. Neither connects."},
+    master:{s:"info",label:"Builder-only",note:"Unchanged on master — builders and protocol helpers only, same as postgres/redis above."} },
+  { cat:"Packages", feature:"Registry — 79 packages, <code>web</code> 0.2.0",
+    v214:{s:"ok",label:"Live",note:"<strong>79 packages live</strong> in the registry index; <code>web</code> is 0.2.0, the rest 0.1.0 in this snapshot. <code>zepa search / list / info / add</code> work against the live index — search live before recommending a package; this page is a dated snapshot."},
+    master:{s:"ok",label:"Live",note:"Same live registry (79 packages, <code>web</code> 0.2.0). Master does not change package versions; a package listing is still not proof it is feature-complete."} },
+  { cat:"Packages", feature:"Registry index signing",
+    v214:{s:"warn",label:"Pending",note:"Index signing is pending; <strong>checksum verification works</strong>. Verify checksums, and do not claim signed-registry trust yet."},
+    master:{s:"warn",label:"Pending",note:"Still pending on master. Checksum verification remains the integrity check that actually runs."} },
+  { cat:"Language", feature:"Self-hosting (<code>self_hosted</code>)",
+    v214:{s:"bad",label:"Not yet",note:"<code>self_hosted=false</code>: the Rust native CLI owns complete semantics. Zepa does not yet compile/run itself end-to-end."},
+    master:{s:"warn",label:"In progress",note:"Self-host work is landing on master behind a fixpoint gate, but <code>self_hosted</code> is still <code>false</code> — the Rust CLI remains the reference implementation."} },
+  { cat:"Language", feature:"Traits / async I/O reactor / neutral migrations",
+    v214:{s:"bad",label:"Not complete",note:"No complete traits, no production async I/O reactor, no provider-neutral migrations. If an API is not in the documented reference, do not use it — check instead of guessing."},
+    master:{s:"bad",label:"Not complete",note:"Still not complete on master. These are roadmap items, not v2.15 promises on this page."} }
+];
+
+var VERDICTS = {
+  v214: {
+    title: "v2.14.0 — the released version. Build on what runs.",
+    body: "Core CLI, SQLite and the Zepa Web dispatch core (web 0.2.0) run today. " +
+          "http_serve is NOT in this version (master / v2.15 only), argon2id is pending " +
+          "(hashing is salted iterated SHA-256), and postgres/redis are builder-only. " +
+          "Registry: 79 packages live, web 0.2.0."
+  },
+  master: {
+    title: "master → v2.15 — preview only. Nothing here is released.",
+    body: "http_serve exists on master for v2.15 and argon2id is on the master track, " +
+          "but neither is in a release you can download. SQLite is still the only " +
+          "database that runs; postgres/redis remain builder-only. Registry is unchanged: " +
+          "79 packages live, web 0.2.0. Pin production work to v2.14.0 behaviour."
+  }
+};
+
+var state = { version: "v214", filter: "all" };
+var tbody = document.getElementById("rows");
+
+function render() {
+  var counts = { ok:0, warn:0, info:0, bad:0 };
+  var html = "", shown = 0;
+  ROWS.forEach(function (row) {
+    var cell = row[state.version];
+    counts[cell.s]++;
+    if (state.filter !== "all" && cell.s !== state.filter) return;
+    shown++;
+    html += "<tr><td class='cat'>" + row.cat + "</td>" +
+            "<td class='feature'>" + row.feature + "</td>" +
+            "<td class='status'><span class='badge " + cell.s + "'>" + cell.label + "</span></td>" +
+            "<td class='note'>" + cell.note + "</td></tr>";
+  });
+  tbody.innerHTML = html;
+  document.getElementById("emptyMsg").hidden = shown !== 0;
+  document.getElementById("cOk").textContent = counts.ok;
+  document.getElementById("cWarn").textContent = counts.warn;
+  document.getElementById("cInfo").textContent = counts.info;
+  document.getElementById("cBad").textContent = counts.bad;
+  var v = VERDICTS[state.version];
+  document.getElementById("verdictTitle").textContent = v.title;
+  document.getElementById("verdictBody").textContent = v.body;
+  var name = state.version === "v214" ? "Zepa v2.14.0 (Latest release)" : "Zepa master (unreleased, heading for v2.15)";
+  document.getElementById("tableHint").textContent =
+    "Showing " + shown + " of " + ROWS.length + " features for " + name + ".";
+  document.getElementById("tableCaption").textContent =
+    "Feature availability for " + name + ". Builder-only means the package generates " +
+    "SQL/protocol text but does not connect to a server.";
+}
+
+document.querySelectorAll("input[name='version']").forEach(function (input) {
+  input.addEventListener("change", function () {
+    if (input.checked) { state.version = input.value; render(); }
+  });
+});
+document.querySelectorAll(".chip").forEach(function (chip) {
+  chip.addEventListener("click", function () {
+    state.filter = chip.getAttribute("data-filter");
+    document.querySelectorAll(".chip").forEach(function (c) {
+      c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+    });
+    render();
+  });
+});
+
+/* Theme: system -> light -> dark, remembered when storage is available. */
+var THEMES = ["system", "light", "dark"];
+var themeBtn = document.getElementById("themeBtn");
+function setTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  document.getElementById("themeLabel").textContent = "Theme: " + t;
+  try { localStorage.setItem("zepa-doctor-theme", t); } catch (e) { /* file:// or private mode */ }
+}
+try {
+  var saved = localStorage.getItem("zepa-doctor-theme");
+  if (THEMES.indexOf(saved) !== -1) setTheme(saved);
+} catch (e) { /* keep system */ }
+themeBtn.addEventListener("click", function () {
+  var cur = document.documentElement.getAttribute("data-theme") || "system";
+  setTheme(THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length]);
+});
+
+document.getElementById("copyBtn").addEventListener("click", function () {
+  var btn = this, text = document.getElementById("cmds").textContent;
+  function done(ok) {
+    btn.textContent = ok ? "Copied" : "Copy failed — select the text";
+    setTimeout(function () { btn.textContent = "Copy commands"; }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+  } else { done(false); }
+});
+
+render();
+</script>
+</body>
+</html>
