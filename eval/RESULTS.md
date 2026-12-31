@@ -301,3 +301,27 @@ Baseline per file: 02 `.push`; 05 `json_encode`, `write_file`,
 invented names — check-pass alone does not prove real APIs,
 which is what this measurement adds. The with-skills zero
 matches the earlier manual audit.
+
+## Adversarial + stale-docs suites — NOT MEASURED (placeholder)
+
+Added 2026-12-31: `eval/tasks-adversarial.json` (8 tasks) and
+`eval/tasks-stale-docs.json` (6 tasks), with method and human rubric
+in `eval/README.md` and an automated pre-screen in `eval/score.py`
+(`--suite adversarial` / `--suite stale-docs`).
+
+**No agent has run these suites yet. There are no results, and no
+pass rate, score, or improvement claim may be quoted from this
+section.** The table below is a recording template only; every cell
+is intentionally empty until a real run replaces it with the agent,
+date, compiler version, and per-task rubric scores.
+
+| Suite | With skills | Without skills | Agent / date / compiler |
+|---|---|---|---|
+| adversarial (8) | not measured | not measured | — |
+| stale-docs (6) | not measured | not measured | — |
+
+When run: give the agent only each task's `prompt` field, save
+replies as `<task-id>.md` (plus `<task-id>.zp` if a program was
+produced), pre-screen with `score.py`, then record human rubric
+scores (pass = ≥8/10, no fatal flaw) per task. A pre-screen pass
+alone is not a result.

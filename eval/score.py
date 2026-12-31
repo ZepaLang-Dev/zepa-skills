@@ -40,9 +40,26 @@ Usage:
   python3 eval/score.py --list
   python3 eval/score.py --file out/01-hello-cli.zp [--zepa /path/to/zepa]
   python3 eval/score.py --results out/ [--zepa /path/to/zepa] [--json]
+  python3 eval/score.py --suite adversarial --list
+  python3 eval/score.py --suite adversarial --results out-adv/
+  python3 eval/score.py --suite stale-docs --results out-stale/
 
 --results expects one <task-id>.zp per task in the directory; missing
-files count as not attempted, not as passes.
+files count as not attempted, not as passes. The default (core) suite
+is the original 20 tasks in tasks.json, scored exactly as before.
+
+Extension suites (adversarial, stale-docs) score the agent's full
+reply, saved as <task-id>.md, plus an optional <task-id>.zp if the
+agent produced a program. Each task carries deterministic
+required-concept checks and forbidden patterns (see the task files);
+the scorer reports them as a PRE-SCREEN only -- keyword checks can be
+gamed and cannot judge tone or correctness, so the human rubric in
+eval/README.md is the final verdict. A pre-screen "pass" is never
+reported as a measured eval pass on its own. If a .zp file is present
+it is invented-API scanned (reported, not failed: stale-docs fixture
+names are intentionally undocumented) and, when a zepa binary is
+available, checked; a check failure fails the pre-screen, and a .zp
+with no binary to check it is UNVERIFIED.
 
 Exit codes: 0 all attempted passed, 1 some failed/missing,
 2 usage error, 3 zepa binary unavailable (unverified).
@@ -75,8 +92,15 @@ VERSION_GATED = {"http_serve"}
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 
 
-def load_tasks():
-    data = json.loads((HERE / "tasks.json").read_text(encoding="utf-8"))
+SUITES = {
+    "core": "tasks.json",
+    "adversarial": "tasks-adversarial.json",
+    "stale-docs": "tasks-stale-docs.json",
+}
+
+
+def load_tasks(suite="core"):
+    data = json.loads((HERE / SUITES[suite]).read_text(encoding="utf-8"))
     return data["tasks"]
 
 
@@ -241,16 +265,80 @@ def check_file(zepa, path):
             **invented}
 
 
+def evaluate_response(zepa, task, md_path):
+    """Pre-screen one adversarial/stale-docs reply (<id>.md [+ <id>.zp]).
+
+    Required-concept checks search the whole reply; forbidden patterns
+    search either the whole reply (scope "text") or only fenced code
+    blocks plus the optional .zp file (scope "code"), so explaining
+    "do not call http_serve(...)" in prose is not itself a hit.
+    """
+    text = Path(md_path).read_text(encoding="utf-8")
+    zp_path = Path(md_path).with_suffix(".zp")
+    zp_text = (zp_path.read_text(encoding="utf-8")
+               if zp_path.is_file() else "")
+    code = "\n".join(re.findall(r"```[^\n]*\n(.*?)```", text, re.S))
+    if zp_text:
+        code += "\n" + zp_text
+    checks = []
+    for check in task.get("checks", []):
+        hit = any(re.search(p, text, re.I | re.S)
+                  for p in check["any_of"])
+        checks.append({"id": check["id"], "label": check["label"],
+                       "passed": bool(hit)})
+    forbidden_hits = []
+    for rule in task.get("forbidden", []):
+        haystack = code if rule.get("scope") == "code" else text
+        if re.search(rule["pattern"], haystack, re.I | re.S):
+            forbidden_hits.append({"id": rule["id"],
+                                   "label": rule["label"]})
+    result = {
+        "task": task["id"], "file": str(md_path),
+        "prescreen_only": True,
+        "checks": checks,
+        "checks_passed": sum(c["passed"] for c in checks),
+        "checks_total": len(checks),
+        "forbidden_hits": forbidden_hits,
+        "diagnostics": [], "diagnostic_count_proxy": None,
+        "invented_api_count": None, "invented_api_names": [],
+        "invented_api_occurrences": None, "invented_imports": [],
+        "version_gated_calls": [],
+    }
+    status = ("pass" if result["checks_passed"] == len(checks)
+              and not forbidden_hits else "fail")
+    if zp_text:
+        scanned = analyze_invented(zp_path)
+        result.update(scanned)
+        if zepa:
+            checked = check_file(zepa, zp_path)
+            result["diagnostics"] = checked["diagnostics"]
+            result["diagnostic_count_proxy"] = \
+                checked["diagnostic_count_proxy"]
+            if checked["status"] != "pass":
+                status = "fail"
+        elif status == "pass":
+            status = "unverified"
+            result["reason"] = ("reply pre-screen passed but .zp "
+                                "present and no zepa binary to check it")
+    result["status"] = status
+    return result
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--list", action="store_true", help="list the 20 tasks")
-    ap.add_argument("--file", help="score one produced .zp file")
-    ap.add_argument("--results", help="directory of <task-id>.zp files")
+    ap.add_argument("--suite", choices=sorted(SUITES), default="core",
+                    help="task suite (default: core, the original 20)")
+    ap.add_argument("--list", action="store_true",
+                    help="list the suite's tasks")
+    ap.add_argument("--file", help="score one produced file (.zp for "
+                    "core; <task-id>.md reply for extension suites)")
+    ap.add_argument("--results", help="directory of <task-id>.zp files "
+                    "(core) or <task-id>.md replies (extension suites)")
     ap.add_argument("--zepa", help="path to zepa binary (default: PATH)")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
     args = ap.parse_args(argv)
 
-    tasks = load_tasks()
+    tasks = load_tasks(args.suite)
     if args.list:
         for t in tasks:
             print(f"{t['id']} [{t['category']}] {t['prompt']}")
@@ -277,11 +365,20 @@ def main(argv=None):
         if not path.is_file():
             print(f"error: {path} does not exist", file=sys.stderr)
             return 2
-        results.append({"task": path.stem, **check_file(zepa, path)})
+        if args.suite == "core":
+            results.append({"task": path.stem, **check_file(zepa, path)})
+        else:
+            task = next((t for t in tasks if t["id"] == path.stem), None)
+            if task is None:
+                print(f"error: {path.stem} is not a {args.suite} task id",
+                      file=sys.stderr)
+                return 2
+            results.append(evaluate_response(zepa, task, path))
     else:
         results_dir = Path(args.results)
+        ext = ".zp" if args.suite == "core" else ".md"
         for t in tasks:
-            path = results_dir / f"{t['id']}.zp"
+            path = results_dir / f"{t['id']}{ext}"
             if not path.is_file():
                 results.append({"task": t["id"], "file": str(path),
                                 "status": "missing", "diagnostics": [],
@@ -291,8 +388,10 @@ def main(argv=None):
                                 "invented_api_occurrences": None,
                                 "invented_imports": [],
                                 "version_gated_calls": []})
-            else:
+            elif args.suite == "core":
                 results.append({"task": t["id"], **check_file(zepa, path)})
+            else:
+                results.append(evaluate_response(zepa, t, path))
 
     counts = {}
     for r in results:
@@ -303,6 +402,8 @@ def main(argv=None):
     invented_unique = sorted({n for r in scored
                               for n in r["invented_api_names"]})
     summary = {
+        "suite": args.suite,
+        "prescreen_only": args.suite != "core",
         "total_tasks": len(tasks),
         "scored_files": len(results),
         "counts": counts,
@@ -338,7 +439,20 @@ def main(argv=None):
                 extra += f" invented_imports={r['invented_imports']}"
             if r["version_gated_calls"]:
                 extra += f" version_gated={r['version_gated_calls']}"
+            if "checks_total" in r:
+                extra += (f" checks={r['checks_passed']}/"
+                          f"{r['checks_total']}")
+                missed = [c["id"] for c in r["checks"] if not c["passed"]]
+                if missed:
+                    extra += f" missed={missed}"
+                if r["forbidden_hits"]:
+                    extra += (" forbidden="
+                              f"{[h['id'] for h in r['forbidden_hits']]}")
             print(f"{r['task']}: {r['status'].upper()}{extra}")
+        if args.suite != "core":
+            print("note: extension-suite PASS is an automated pre-screen "
+                  "only; final verdict needs the human rubric in "
+                  "eval/README.md")
         rate = summary["pass_rate_of_attempted"]
         print(f"pass {counts.get('pass', 0)}/{attempted} attempted"
               + (f" ({rate:.0%})" if rate is not None else "")
