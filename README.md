@@ -6,7 +6,6 @@
 [![Zepa pinned](https://img.shields.io/badge/Zepa-v2.14.0%20pinned-blue)](https://github.com/hidecard/zepa/releases/tag/v2.14.0)
 [![npm](https://img.shields.io/npm/v/zepa-mcp)](https://www.npmjs.com/package/zepa-mcp)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.ZepaLang--Dev%2Fzepa--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=zepa-mcp)
-[![M8ven Score](https://m8ven.ai/badge/mcp/zepalang-dev-zepa-skills-jhg2up?v=fd4efa3bad2ac22134b1f2c026886399)](https://m8ven.ai/mcp/zepalang-dev-zepa-skills-jhg2up?s=readme)
 
 Teach your AI coding agent real [Zepa](https://github.com/hidecard/zepa) —
 and let it check its own code with the real compiler.
@@ -163,6 +162,14 @@ python3 tools/generate_docs_snapshot.py --check
 
 Full guide: [CONTRIBUTING.md](CONTRIBUTING.md) — how to add/fix a
 skill, the verification rule, eval contributions and the PR flow.
+
+## Other agents & pages
+
+- **Cursor / Codex / Windsurf:** ready-made exports in
+  [`dist-formats/`](dist-formats/) (generated from `skills/`,
+  CI drift-checked).
+- **Zepa Doctor:** https://zepalang-dev.github.io/zepa-skills/doctor.html
+- **Eval leaderboard:** https://zepalang-dev.github.io/zepa-skills/eval-leaderboard.html
 
 ## Community
 
