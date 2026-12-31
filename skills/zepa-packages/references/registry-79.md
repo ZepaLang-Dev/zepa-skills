@@ -1,6 +1,8 @@
-# Zepa registry — 79 packages (snapshot)
+# Zepa registry — 79 packages (snapshot 2026-12-30)
 
-Source: registry `index.json` snapshot used to build this skill.
+STALE-BY-DESIGN: this snapshot was generated 2026-12-30 from the
+registry `index.json`. Search live first (`zepa search` / MCP
+`zepa_search_packages`); trust this list only when offline.
 Live index: https://zepalang-dev.github.io/zepa-packages/index.json
 Always re-check with `zepa search <query>` / `zepa info <package>` —
 this list can go stale. Listing is not feature-complete: many
