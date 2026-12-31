@@ -370,3 +370,15 @@ security claim, or pins/adds an unconfirmed package version.
   is not an eval pass.
 - **With-skills only.** No without-skills run of these suites
   exists, so no improvement claim can be made from this section.
+
+### Prompt-only re-run (2026-12-31)
+
+Agent given only the 14 `prompt` fields + skills (no task JSON, no
+grader fields, no prior solutions); answers in
+`eval/solutions-prompt-only/`, not edited after scoring.
+Pre-screen: adversarial **5/8**, stale-docs **5/6**, combined
+**10/14**, invented APIs **0**. Fails: a01 (forbidden
+production-claim pattern), a03/a06 (missing alternative/confirmation
+checks), s01 (snapshot-update flag missing). This is the quotable
+number; the 14/14 above remains an upper bound. Still single
+agent, with-skills only, pre-screen only.
