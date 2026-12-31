@@ -155,6 +155,12 @@ python3 tools/extract_code_blocks.py
 python3 tools/generate_docs_snapshot.py --check
 ```
 
+## တခြား Agent နဲ့ Page များ
+
+- **Cursor / Codex / Windsurf:** [`dist-formats/`](dist-formats/) မှာ အသင့်ရှိပါတယ်
+- **Zepa Doctor:** https://zepalang-dev.github.io/zepa-skills/doctor.html
+- **Eval leaderboard:** https://zepalang-dev.github.io/zepa-skills/eval-leaderboard.html
+
 ## License
 
 MIT — [LICENSE](LICENSE) ကြည့်ပါ။ English: [README.md](README.md)
