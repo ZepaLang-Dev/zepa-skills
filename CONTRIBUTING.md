@@ -21,8 +21,11 @@ and each skill repeats it in its frontmatter
   Example: `http_serve` is on master for v2.15 — it is **not** in
   v2.14.0, and the `zepa-web` skill says so explicitly.
 - Bumping the pin is its own PR: update `ZEPA_VERSION`, every skill's
-  frontmatter, the README "Honest status" section and badge, then make
-  the full docs-drift gate pass on the new binary.
+  frontmatter, `ZEPA_DOCS_VERSION` in `mcp/src/main.rs`, the README
+  "Honest status" section and badge, regenerate the MCP docs snapshot
+  (below), then make the full docs-drift gate pass on the new binary.
+  The snapshot generator fails if the skill pin and
+  `ZEPA_DOCS_VERSION` disagree.
 
 ## The verification rule (non-negotiable)
 
@@ -57,10 +60,15 @@ Run the same checks locally before opening a PR:
 #    SKILL.md under 500 lines)
 python3 tools/lint_skills.py skills --strict
 
-# 2. Extract every Zepa block from the skills
+# 2. MCP docs snapshot still matches the skills (it is generated
+#    from skills/; if this fails, regenerate and commit the result:
+#    python3 tools/generate_docs_snapshot.py)
+python3 tools/generate_docs_snapshot.py --check
+
+# 3. Extract every Zepa block from the skills
 python3 tools/extract_code_blocks.py skills --out extracted-blocks --strict
 
-# 3. Check each block with the pinned zepa binary on your PATH
+# 4. Check each block with the pinned zepa binary on your PATH
 #    (zepa --version must report the pinned version first)
 zepa --version
 for f in extracted-blocks/*.zp examples/*.zp; do
@@ -72,11 +80,22 @@ On Windows PowerShell:
 
 ```powershell
 python tools/lint_skills.py skills --strict
+python tools/generate_docs_snapshot.py --check
 python tools/extract_code_blocks.py skills --out extracted-blocks --strict
 Get-ChildItem extracted-blocks\*.zp, examples\*.zp | ForEach-Object {
   zepa check --json $_.FullName
 }
 ```
+
+The MCP server's bundled offline docs (`mcp/data/docs.json`) are
+generated from designated sections of `skills/` by
+`tools/generate_docs_snapshot.py` — the skills are the source of
+truth, so never hand-edit the snapshot. Edit the skill, run
+`python3 tools/generate_docs_snapshot.py`, and commit both files;
+CI runs the same script with `--check` and fails on drift. Topic
+ids in the snapshot are `zepa://docs/<id>` resource URIs: adding a
+topic means adding it to the script's `TOPICS` table, and renaming
+an id is a breaking change.
 
 If you changed `mcp/`, also run:
 
@@ -193,8 +212,9 @@ and PRs:
    template checklist honestly (unticked boxes with a reason are fine;
    ticked boxes you didn't run are not).
 3. Open the PR against `main`. Link the issue it fixes, if any.
-4. CI must pass: skill lint, eval validation, MCP build/test
-   (Linux + Windows), and the docs-drift gate on the pinned binary.
+4. CI must pass: skill lint, MCP docs snapshot drift check, eval
+   validation, MCP build/test (Linux + Windows), and the docs-drift
+   gate on the pinned binary.
    If CI fails, read the log before pushing a fix — quote the actual
    failing file/diagnostic in your reply.
 5. A maintainer reviews for accuracy against the pinned release first,

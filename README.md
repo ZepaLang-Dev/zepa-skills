@@ -119,11 +119,14 @@ skills/     4 agent skills (SKILL.md + references/)
 mcp/        Rust MCP server -> zepa-mcp (stdio, 9 tools incl. untrusted-mode zepa_run)
 examples/   verified .zp examples copied from the Zepa repo
 eval/       20 golden tasks + scoring script (pass % / invented APIs)
-tools/      skill frontmatter lint + code-block extractor for CI
+tools/      skill lint + code-block extractor + MCP docs snapshot generator
 ```
 
 Every code block in the skills is extracted in CI and checked, so the
-examples agents copy are examples that compile.
+examples agents copy are examples that compile. The MCP server's
+bundled offline docs (`mcp/data/docs.json`) are generated from the
+skills by `tools/generate_docs_snapshot.py` — never edit that file by
+hand; CI fails if it drifts from `skills/`.
 
 ## Links
 
@@ -143,6 +146,7 @@ example must pass `zepa check`. Run the local checks before pushing:
 ```bash
 python3 tools/lint_skills.py
 python3 tools/extract_code_blocks.py
+python3 tools/generate_docs_snapshot.py --check
 ```
 
 Full guide: [CONTRIBUTING.md](CONTRIBUTING.md) — how to add/fix a
