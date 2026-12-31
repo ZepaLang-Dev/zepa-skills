@@ -43,29 +43,26 @@ function fail(msg) {
 
 // ---------------------------------------------------------------- platform
 
-function platformAsset() {
-  const { platform, arch } = process;
+// platform/arch are parameters (defaulting to this process) so the
+// mapping can be unit-tested without a Mac.
+function platformAsset(platform, arch) {
+  if (platform === undefined) platform = process.platform;
+  if (arch === undefined) arch = process.arch;
   if (platform === 'darwin') {
-    fail(
-      'macOS is not available yet: zepa-mcp v' + VERSION +
-        ' ships Linux and Windows binaries only (no macOS build yet). ' +
-        'Build from source instead: https://github.com/ZepaLang-Dev/zepa-skills ' +
-        '(cd mcp && cargo build --release), then point ZEPA_MCP_BIN at the binary.'
-    );
+    if (arch === 'arm64') return 'macos-arm64';
+    if (arch === 'x64') return 'macos-x86_64';
   }
-  if (arch !== 'x64') {
-    fail(
-      'unsupported CPU architecture "' + arch + '": zepa-mcp v' + VERSION +
-        ' ships x86_64 binaries only. Build from source ' +
-        '(https://github.com/ZepaLang-Dev/zepa-skills) and set ZEPA_MCP_BIN.'
-    );
+  if (arch === 'x64') {
+    if (platform === 'linux') return 'linux-x86_64';
+    if (platform === 'win32') return 'windows-x86_64';
   }
-  if (platform === 'linux') return 'linux-x86_64';
-  if (platform === 'win32') return 'windows-x86_64';
   fail(
-    'unsupported platform "' + platform + '": zepa-mcp v' + VERSION +
-      ' ships Linux and Windows binaries only. Build from source ' +
-      '(https://github.com/ZepaLang-Dev/zepa-skills) and set ZEPA_MCP_BIN.'
+    'unsupported platform/architecture "' + platform + '/' + arch +
+      '": zepa-mcp v' + VERSION +
+      ' ships linux-x86_64, windows-x86_64, macos-arm64 and ' +
+      'macos-x86_64 binaries. Build from source ' +
+      '(https://github.com/ZepaLang-Dev/zepa-skills, cd mcp && ' +
+      'cargo build --release) and set ZEPA_MCP_BIN.'
   );
 }
 
@@ -241,7 +238,23 @@ async function ensureBinary() {
   const sumsUrl = RELEASE_BASE + '/SHA256SUMS.txt';
   log('first run: downloading ' + zipUrl);
 
-  const [zip, sums] = await Promise.all([download(zipUrl), download(sumsUrl)]);
+  let zip, sums;
+  try {
+    [zip, sums] = await Promise.all([download(zipUrl), download(sumsUrl)]);
+  } catch (err) {
+    if (/HTTP 404/.test(err.message)) {
+      fail(
+        'release asset not found (HTTP 404): ' + zipUrl + '\n' +
+          '  The v' + VERSION + ' release may not include a ' +
+          platformAsset() + ' binary (macOS builds are best-effort and ' +
+          'can be absent when a runner is unavailable). Check ' +
+          'https://github.com/ZepaLang-Dev/zepa-skills/releases/tag/v' +
+          VERSION + ', or build from source (cd mcp && cargo build ' +
+          '--release) and set ZEPA_MCP_BIN.'
+      );
+    }
+    throw err;
+  }
   const expected = expectedSha256(sums.toString('utf8'), asset);
   if (!expected) fail('SHA256SUMS.txt has no entry for ' + asset + ' — refusing to run unverified binary');
   const actual = crypto.createHash('sha256').update(zip).digest('hex');
@@ -329,4 +342,8 @@ async function main() {
   run(bin, args);
 }
 
-main().catch((err) => fail(err && err.message ? err.message : String(err)));
+if (require.main === module) {
+  main().catch((err) => fail(err && err.message ? err.message : String(err)));
+}
+
+module.exports = { platformAsset, VERSION };
