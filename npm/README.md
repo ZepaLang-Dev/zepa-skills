@@ -37,9 +37,12 @@ entry looks like this):
   `zepa fmt/lint --json`). Install Zepa from
   <https://github.com/hidecard/zepa/releases>, or set `ZEPA_BIN` to the
   binary's full path. Check your setup with `zepa doctor --json`.
-- Linux x86_64 or Windows x86_64. **macOS is not available yet** — the
-  launcher exits with a clear error there. Build from source instead
-  (below) and point `ZEPA_MCP_BIN` at your binary.
+- Linux x86_64, Windows x86_64, or macOS arm64 / x86_64 (macOS from
+  v0.3.0). macOS builds are best-effort: if a macOS runner was
+  unavailable, that asset may be absent from the release and the
+  launcher exits with a clear HTTP 404 error naming the missing asset.
+  In that case build from source (below) and point `ZEPA_MCP_BIN` at
+  your binary.
 
 ## How this package works
 
@@ -57,6 +60,10 @@ dependency-free Node launcher (`bin/zepa-mcp.js`). On first run it:
 
 Later runs start the cached binary directly, with no network access.
 Binaries are unsigned; the SHA-256 check is the integrity guarantee.
+On macOS the binary is also not notarized, so Gatekeeper may block
+the first run; if it does, clear the quarantine flag on the cached
+binary (`~/.cache/zepa-mcp/<version>/zepa-mcp`):
+`xattr -d com.apple.quarantine ~/.cache/zepa-mcp/<version>/zepa-mcp`.
 
 Environment variables:
 
@@ -77,7 +84,9 @@ Environment variables:
   dir, scrubbed env, hard timeout, capped output). That is the
   runtime's capability gate, **not an OS sandbox** — only run code you
   would run through the CLI yourself.
-- No macOS or ARM binary yet.
+- macOS arm64/x86_64 binaries are attempted from v0.3.0 but are
+  best-effort (may be absent if a runner was unavailable), unsigned
+  and not notarized. No Linux/Windows ARM binary yet.
 
 ## Build from source / skills
 
