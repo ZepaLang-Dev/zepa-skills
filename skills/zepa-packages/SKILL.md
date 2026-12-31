@@ -21,9 +21,13 @@ today. Full list: `references/registry-79.md`.
 ## Anti-hallucination rules (non-negotiable)
 
 1. Run `zepa doctor --json` first; know the CLI version and project.
-2. Never invent a package name, version, or package API. Confirm
-   existence with `zepa search <query>` / `zepa info <package>`
-   (or the reference list) before recommending or adding anything.
+2. **Search before you import.** Never invent a package name,
+   version, or package API. The live registry (via `zepa search
+   <query>` / `zepa info <package>`, or the MCP `zepa_search_packages`
+   tool) is the source of truth — the reference list in this skill is
+   a dated snapshot (2026-12-30, 79 packages) and goes stale the day
+   a new package publishes. Confirm existence live before
+   recommending or adding anything; use the snapshot only offline.
 3. A listing is not feature-complete. Many packages are pure or
    builder helpers — read the description literally:
    - `postgres`/`mysql`: SQL dialect builders, **no driver yet**.
