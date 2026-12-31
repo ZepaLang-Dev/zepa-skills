@@ -1,6 +1,6 @@
 {
   "name": "zepa-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server for the Zepa language: compiler checks, docs, examples, packages and sandboxed run over stdio",
   "mcpName": "io.github.ZepaLang-Dev/zepa-mcp",
   "license": "MIT",
