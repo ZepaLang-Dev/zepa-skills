@@ -79,7 +79,7 @@ jobs:
 
       - name: Test npm launcher
         shell: bash
-        run: node --test 'npm/test/*.test.js'
+        run: node --test npm/test/
 
       - name: Build and test MCP server
         shell: bash
@@ -157,7 +157,7 @@ jobs:
             exit 1
           fi
           chmod +x "$zepa_bin" || true
-          echo "ZEPA_BIN=$zepa_bin" >> "$GITHUB_ENV"
+          echo "ZEPA_BIN=$GITHUB_WORKSPACE/$zepa_bin" >> "$GITHUB_ENV"
           echo "Using $zepa_bin"
           find .zepa-bin -name RELEASE.txt -exec cat {} \; || true
 
