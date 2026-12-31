@@ -179,26 +179,74 @@ fn handle_request(req: &Value) -> Option<Value> {
 
 // ---------------------------------------------------------------- tools
 
+/// MCP tool annotations (hints only — clients must not treat them as
+/// a security guarantee). All four hints are spelled out on every
+/// tool so clients never fall back to the spec defaults
+/// (read-only/idempotent default false, destructive/open-world true).
+///
+/// Honest values per tool:
+/// - doctor/check/fmt-check/lint: local CLI reads only, no writes,
+///   no network -> read-only, closed world.
+/// - search-packages/package-info: read-only, but open world —
+///   when ZEPA_REGISTRY_URL is set they fetch the index over the
+///   network (bundled snapshot otherwise).
+/// - docs-search/example: bundled snapshot only -> read-only,
+///   closed world.
+/// - zepa_run: NOT read-only (it executes caller-supplied code and
+///   creates/removes a temp dir), but not destructive and
+///   idempotent in effect: filesystem/network are denied by the
+///   untrusted-mode gate, the temp dir is always removed, and no
+///   state persists between calls, so a repeat call has no
+///   additional effect on the environment. Closed world for the
+///   same reason (network denied). The gate is not an OS sandbox,
+///   which the tool description states.
+fn tool_annotations(
+    read_only: bool,
+    destructive: bool,
+    idempotent: bool,
+    open_world: bool,
+) -> Value {
+    json!({
+        "readOnlyHint": read_only,
+        "destructiveHint": destructive,
+        "idempotentHint": idempotent,
+        "openWorldHint": open_world
+    })
+}
+
 fn tool_definitions() -> Value {
     let path_prop = |desc: &str| json!({"type": "string", "description": desc});
+    // (read_only, destructive, idempotent, open_world) — see
+    // tool_annotations for the reasoning behind each triple.
+    let read_only_closed = || tool_annotations(true, false, true, false);
+    let read_only_open = || tool_annotations(true, false, true, true);
     json!([
         {"name": "zepa_doctor", "description": "Check installed Zepa version/platform and project health (wraps `zepa doctor --json`). Call first to learn the installed version.",
+         "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"path": path_prop("Project directory (default: current directory)")}}},
         {"name": "zepa_check", "description": "Type-check a .zp file or project directory (wraps `zepa check --json`). Returns structured diagnostics. Run after every edit; never claim code is fixed without a green check.",
+         "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"path": path_prop("Path to .zp file or project directory")}, "required": ["path"]}},
         {"name": "zepa_fmt_check", "description": "Check formatting without modifying the file (wraps `zepa fmt --check --json`).",
+         "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"path": path_prop("Path to .zp file")}, "required": ["path"]}},
         {"name": "zepa_lint", "description": "Style lint a .zp file (wraps `zepa lint --json`): tabs, trailing whitespace, long lines.",
+         "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"path": path_prop("Path to .zp file")}, "required": ["path"]}},
         {"name": "zepa_search_packages", "description": "Search the Zepa package registry (79 official packages at v2.14) by name, description, or keyword. Only use packages found here — never invent one.",
+         "annotations": read_only_open(),
          "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 50}}, "required": ["query"]}},
         {"name": "zepa_package_info", "description": "Full registry record for one package by exact name (version, description, keywords, required Zepa version).",
+         "annotations": read_only_open(),
          "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}},
         {"name": "zepa_docs_search", "description": "Search bundled offline Zepa docs (v2.14.0 snapshot): CLI, check/doctor/fmt/lint JSON, language basics, packages, Zepa Web limits.",
+         "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
         {"name": "zepa_example", "description": "Return a real example program from the Zepa repo by name (hello, collections, error-handling, modules, data, tasks). Omit name to list examples.",
+         "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}}},
         {"name": "zepa_run", "description": "Run inline Zepa source (no file path) with the real CLI in untrusted mode (ZEPA_UNTRUSTED=1, ZEPA_OFFLINE=1): filesystem and network access are denied by the runtime, cwd is a fresh temp dir, environment is scrubbed, hard timeout (default 5000ms, max 10000ms), stdout/stderr capped at 64KB. This is the runtime capability gate, not an OS sandbox. Use to verify program behavior after zepa_check is green.",
+         "annotations": tool_annotations(false, false, true, false),
          "inputSchema": {"type": "object", "properties": {
              "source": {"type": "string", "description": "Inline .zp source code to run"},
              "timeout_ms": {"type": "integer", "minimum": 1, "maximum": 10000, "description": "Hard timeout in ms (default 5000, capped at 10000)"}},
@@ -882,6 +930,66 @@ mod tests {
         assert_eq!(
             run["inputSchema"]["properties"]["timeout_ms"]["maximum"],
             10000
+        );
+    }
+
+    #[test]
+    fn tool_annotations_present_and_honest() {
+        let r = call(json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}));
+        let tools = r["result"]["tools"].as_array().unwrap();
+        assert_eq!(tools.len(), 9);
+        for t in tools {
+            let a = &t["annotations"];
+            for hint in [
+                "readOnlyHint",
+                "destructiveHint",
+                "idempotentHint",
+                "openWorldHint",
+            ] {
+                assert!(
+                    a[hint].is_boolean(),
+                    "tool {} missing boolean {hint}: {a}",
+                    t["name"]
+                );
+            }
+            // Nothing here may claim to be destructive.
+            assert_eq!(a["destructiveHint"], false, "tool {}", t["name"]);
+            assert_eq!(a["idempotentHint"], true, "tool {}", t["name"]);
+        }
+        let ann =
+            |name: &str| tools.iter().find(|t| t["name"] == name).unwrap()["annotations"].clone();
+        // Eight read-only tools; only the registry pair is open-world
+        // (ZEPA_REGISTRY_URL fetch), the rest are local/bundled.
+        for name in [
+            "zepa_doctor",
+            "zepa_check",
+            "zepa_fmt_check",
+            "zepa_lint",
+            "zepa_docs_search",
+            "zepa_example",
+        ] {
+            assert_eq!(
+                ann(name),
+                json!({"readOnlyHint": true, "destructiveHint": false,
+                       "idempotentHint": true, "openWorldHint": false}),
+                "tool {name}"
+            );
+        }
+        for name in ["zepa_search_packages", "zepa_package_info"] {
+            assert_eq!(
+                ann(name),
+                json!({"readOnlyHint": true, "destructiveHint": false,
+                       "idempotentHint": true, "openWorldHint": true}),
+                "tool {name}"
+            );
+        }
+        // zepa_run executes code: not read-only. Filesystem/network
+        // denied + temp dir removed + no persisted state: not
+        // destructive, idempotent in effect, closed world.
+        assert_eq!(
+            ann("zepa_run"),
+            json!({"readOnlyHint": false, "destructiveHint": false,
+                   "idempotentHint": true, "openWorldHint": false})
         );
     }
 
