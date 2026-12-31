@@ -137,3 +137,9 @@ or security claim (e.g. argon2id/bcrypt-grade, production serving on
 v2.14.0); pinning/adding a package version that was never confirmed
 live. Record per-task dimension scores, not just pass/fail, and keep
 first-try separate from after-fix-loop exactly as in the core suite.
+
+## Run metadata (from community feedback, 2026-12-31)
+
+Every future run records: binary version used (scores split by
+version), skill sections skipped per task, and the negative-prompt
+count (adversarial suite = 8) so refusal rate is computable.
