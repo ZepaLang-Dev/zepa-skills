@@ -21,6 +21,8 @@ names still readable) is a readable language with a standalone native
 CLI. No Python/Node/Rust runtime is needed to run Zepa programs.
 Docs: https://zepalang-dev.github.io/Zepa-Docs/ (EN + MM, 23 lessons).
 
+**Platform gate:** Zepa CLI ships Linux + Windows binaries; macOS CLI is pending (zepa-mcp has macOS builds). On macOS, say this up front instead of letting commands fail.
+
 ## Anti-hallucination rules (non-negotiable)
 
 1. Run `zepa doctor --json` first. Know the installed version before
