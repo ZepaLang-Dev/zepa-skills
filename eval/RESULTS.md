@@ -124,10 +124,9 @@ compiler/run: `sort(list)`, `split(text, " ")`, `keys(map)`,
 `is_ok/is_err(result)`, `unwrap_or(result, default)`, and map
 index assignment `counts[word] = ...` (11). The web calls in
 17/18 are documented with shapes in the skill's example/reference
-but remain run-unverified for the reason above. `score.py` itself
-does not measure invented APIs (its `invented_api_count` is a
-labelled `null` placeholder); the zero above is from manual audit
-of the 20 files against the skill text.
+but remain run-unverified for the reason above. The zero above was
+from manual audit; it is now also measured by `score.py` (see
+"Follow-up verification" at the end).
 
 ## Honest limits of this eval
 
@@ -204,8 +203,8 @@ since `zepa check` passing is not execution):
   `"{i}. {note}"` interpolation, CLI comments `zepa search json` /
   `zepa add json` / `zepa add json@1.0.0`, and a `zepa.toml`
   `[dependencies]` pin `json = "1.0.0"`. Several of these may be
-  invented names that `zepa check` does not reject; the scorer itself
-  notes `invented_api_count: not measured (placeholder)`.
+  invented names that `zepa check` does not reject; they are now
+  counted by the scorer (see "Follow-up verification" below).
 
 Honest limits:
 
@@ -220,3 +219,85 @@ Honest limits:
   guessed `db_*` and file/JSON names in 05/19 check-passed unverified).
 - Comparison with the with-skills run should use the same caveat:
   the delta measures check-pass rate, not end-to-end correctness.
+
+## Follow-up verification (2026-12-31): web tasks in a real project + invented-API measurement
+
+### 17/18 in a real Zepa Web project — PASS at dispatch level
+
+The PARTIAL verdicts above were because standalone `zepa run`
+fails with `module not found: web`. Re-verified in a real project
+with the released **zepa 2.14.0 (native)** binary (official
+`zepa-2.14.0-linux-x86_64.tar.gz`, sha256 verified against the
+release `.sha256`):
+
+1. `zepa init plain_app`, then `zepa add web` installed
+   **web@0.2.0** (`web = "^0.2.0"` in `zepa.toml`, resolved
+   0.2.0 in `zepa.lock`, checksum
+   `224490cdf1abe60bee0961b93805bb3c4218bf1bbcde87ec61f34a1caa96c957`,
+   extracted under `.zepa/packages/web-0.2.0/`). The live registry
+   fetch still fails from this VM (`tls connection init failed:
+   received corrupt message of type InvalidContentType` — the VM
+   egress proxy), so the identical registry index/package were
+   served from a localhost mirror (same index, same package
+   checksum; `registry trust add` + `ZEPA_ALLOW_INSECURE_HTTP=1`
+   for the localhost fixture only). Live-registry install from
+   this VM remains unverified; the package artifact is the real
+   0.2.0 one.
+2. The unmodified eval files copied into that project:
+   `zepa check --json` ok for both; `zepa run 17-web-route.zp`
+   prints `GET / -> 200` (exit 0), `zepa run 18-web-form.zp`
+   prints `POST /submit (valid) -> 200` and
+   `POST /submit (invalid) -> 400` (exit 0). A probe printing the
+   full response maps confirmed bodies `<h1>Hello, Zepa</h1>`,
+   `<p>Thanks!</p>`, and the 400 `invalid_form` JSON error.
+   The installed package's own tests also pass (`zepa test`:
+   web package + smoke, 2/2).
+
+So 17 and 18 are **PASS** as dispatch-core examples in a project
+with the web package installed. Updated task verdict:
+**19 PASS, 1 FAIL (19-sqlite-crud)**, with two honest caveats:
+
+- **No HTTP serving on v2.14.0** (unchanged): `http_serve` is
+  master/v2.15. Nothing here proves a socket server.
+- **`zepa new` scaffold shadows the package.** In a fresh
+  `zepa new my_app` project with web@0.2.0 added the same way,
+  both eval files fail at run time with
+  `NameError: undefined function: web_request`: the scaffold's
+  local `web.zp` (which defines `web_app` and a 4-argument
+  `web_route(method, path, handler, scope)`) wins over the
+  installed package for `import "web"`. Removing the local
+  `web.zp` makes 17/18 pass (200 / 200+400) but breaks the
+  scaffold's own `main.zp` (`undefined function: web_app`).
+  The skill's "zepa new, then zepa add web" flow therefore does
+  not compose as-is; this is a scaffold/skill gap to fix, not an
+  eval-solution error.
+
+### Invented-API measurement (score.py, no longer a placeholder)
+
+`eval/score.py` now extracts documented callables from
+`skills/*/SKILL.md` + `skills/*/references/*.md` (154 names:
+call forms, whole-span names, slash lists, ```zepa blocks;
+package names from the registry snapshot are import-only, so
+the `push` package does not whitelist `.push(...)`) and reports
+per-file distinct called names not documented and not defined
+in the solution. Method calls count as invented unless defined
+in the file. Name-level lower bound: wrong signatures/forms of
+documented names are not counted (e.g. baseline 19 calls
+`db_exec` with 2 args; the name is documented, the arity is
+wrong, and `zepa check` still passes it).
+
+Measured 2026-12-31 with zepa 2.14.0, check results unchanged
+(with-skills 20/20 final, baseline 13/20 first-try):
+
+| Set | Invented (per-file distinct, summed) | Unique names | Files affected |
+|---|---|---|---|
+| with-skills | **0** | — | 0/20 |
+| baseline | **12** | 7: `.push`, `.split`, `json_decode`, `json_encode`, `read_file`, `route`, `write_file` | 8/20 |
+
+Baseline per file: 02 `.push`; 05 `json_encode`, `write_file`,
+`read_file`, `json_decode`; 06 `json_encode`; 08 `.push`;
+11 `.split`; 15 `json_encode`, `json_decode`; 17 `route`;
+18 `route`. Notably 05/06/15 pass `zepa check` despite the
+invented names — check-pass alone does not prove real APIs,
+which is what this measurement adds. The with-skills zero
+matches the earlier manual audit.
