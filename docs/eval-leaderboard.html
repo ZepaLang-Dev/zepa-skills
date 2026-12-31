@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zepa Skills — Eval Leaderboard (honest numbers)</title>
+<meta name="description" content="Measured eval results for Zepa Skills: core 19/20 first-try, prompt-only 10/14 vs 8/14 baseline, 0 invented APIs — with caveats. Source: eval/RESULTS.md.">
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f6f8f7; --surface-2:#eef3f1;
+    --text:#14201c; --muted:#4d5f59; --border:#d5dfdb;
+    --accent:#0b6e5d; --accent-soft:#d9efe9; --on-accent:#ffffff;
+    --warn-bg:#fff6e0; --warn-border:#e3c26a; --warn-text:#5c4a08;
+    --bar-track:#e2eae7; --bar-with:#0b6e5d; --bar-base:#8a9a94;
+    --shadow:0 1px 4px rgba(20,32,28,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#101613; --surface:#171e1b; --surface-2:#1d2622;
+      --text:#e8f0ec; --muted:#a7bab2; --border:#2c3833;
+      --accent:#3ec9a7; --accent-soft:#173a31; --on-accent:#0b1713;
+      --warn-bg:#2e270f; --warn-border:#7a6420; --warn-text:#f0d98c;
+      --bar-track:#26312c; --bar-with:#3ec9a7; --bar-base:#7d8f87;
+      --shadow:0 1px 4px rgba(0,0,0,.45);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#101613; --surface:#171e1b; --surface-2:#1d2622;
+    --text:#e8f0ec; --muted:#a7bab2; --border:#2c3833;
+    --accent:#3ec9a7; --accent-soft:#173a31; --on-accent:#0b1713;
+    --warn-bg:#2e270f; --warn-border:#7a6420; --warn-text:#f0d98c;
+    --bar-track:#26312c; --bar-with:#3ec9a7; --bar-base:#7d8f87;
+    --shadow:0 1px 4px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:24px 16px 56px}
+  header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+  h1{font-size:clamp(1.5rem,5vw,2.2rem);line-height:1.2;margin:0 0 6px}
+  h2{font-size:1.25rem;margin:36px 0 10px}
+  h3{font-size:1.02rem;margin:20px 0 8px}
+  p{margin:8px 0}
+  .muted{color:var(--muted)}
+  .small{font-size:.9rem}
+  a{color:var(--accent);text-underline-offset:2px}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  #theme-toggle{
+    min-height:44px;padding:8px 16px;border:1px solid var(--border);border-radius:999px;
+    background:var(--surface);color:var(--text);font:inherit;font-size:.92rem;cursor:pointer;flex:none;
+  }
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:20px 0 4px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+  .card .num{font-size:2rem;font-weight:750;line-height:1.1;color:var(--accent)}
+  .card .label{font-weight:650;margin-top:4px}
+  .card .sub{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;min-width:560px}
+  caption{text-align:left;font-weight:650;padding:14px 16px 6px}
+  th,td{padding:10px 16px;text-align:left;vertical-align:top;border-top:1px solid var(--border)}
+  thead th{border-top:0;color:var(--muted);font-size:.88rem;text-transform:uppercase;letter-spacing:.04em}
+  tbody th{font-weight:650}
+  .score{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+  .bar{height:10px;border-radius:999px;background:var(--bar-track);margin-top:6px;min-width:120px}
+  .bar > span{display:block;height:100%;border-radius:999px;background:var(--bar-base)}
+  .bar.with > span{background:var(--bar-with)}
+  .tag{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--accent-soft);color:var(--text);font-size:.82rem;font-weight:650;white-space:nowrap}
+  .callout{background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--warn-text);border-radius:14px;padding:14px 16px;margin:18px 0}
+  .callout p{margin:4px 0}
+  ul{padding-left:22px;margin:8px 0}
+  li{margin:6px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:var(--surface-2);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:.92rem}
+  @media (max-width:480px){
+    .wrap{padding:18px 12px 44px}
+    th,td{padding:9px 12px}
+    table{min-width:480px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Zepa Skills — Eval Leaderboard</h1>
+    <p class="muted" style="margin:0">Honest, measured numbers only. Two rows, no invented models:
+    one agent <strong>with</strong> the skills vs. one agent <strong>without</strong> them.
+    Compiler: <strong>zepa 2.14.0</strong> (native). Runs: 2026-12-30 / 2026-12-31.
+    Source of truth: <a href="../eval/RESULTS.md"><code>eval/RESULTS.md</code></a>.</p>
+  </div>
+  <button id="theme-toggle" type="button" aria-label="Toggle light or dark theme">Dark / Light</button>
+</header>
+
+<section class="cards" aria-label="Headline numbers">
+  <div class="card">
+    <div class="num">19/20</div>
+    <div class="label">Core tasks, first-try check</div>
+    <div class="sub">With skills. 20/20 after one documented debug-loop fix (task 04).</div>
+  </div>
+  <div class="card">
+    <div class="num">10/14</div>
+    <div class="label">Prompt-only suites</div>
+    <div class="sub">With skills: adversarial 5/8 + stale-docs 5/6. Baseline: 8/14.</div>
+  </div>
+  <div class="card">
+    <div class="num">0</div>
+    <div class="label">Invented APIs (with skills)</div>
+    <div class="sub">Measured by <code>eval/score.py</code>. Baseline core run: 12.</div>
+  </div>
+  <div class="card">
+    <div class="num">13/20</div>
+    <div class="label">Core baseline, first-try</div>
+    <div class="sub">Without skills, same 20 tasks, same compiler.</div>
+  </div>
+</section>
+
+<div class="callout" role="note">
+  <p><strong>Read this before quoting:</strong> every number here is a
+  <strong>single agent, single attempt per task</strong> — no variance estimate,
+  and <strong>not clean-room</strong> (the agents&rsquo; standing context contained prior
+  Zepa project history). Treat the deltas as a signal, not proof. Full caveats below.</p>
+</div>
+
+<h2>Core suite — 20 golden tasks</h2>
+<p class="small muted">First-try <code>zepa check --json</code> pass rate. With-skills solutions were
+written after reading all 4 skills, their references, and the examples, and were not
+checked until all 20 existed. The baseline agent read only <code>eval/tasks.json</code>.</p>
+
+<div class="table-scroll">
+<table>
+  <caption>Core 20 tasks — with skills vs. without-skills baseline</caption>
+  <thead>
+    <tr><th scope="col">Entrant</th><th scope="col">First-try check</th><th scope="col">Invented APIs</th><th scope="col">Notes</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">With skills <span class="tag">single agent</span></th>
+      <td><span class="score">19/20</span> (95%)
+        <div class="bar with" role="img" aria-label="19 of 20, 95 percent"><span style="width:95%"></span></div></td>
+      <td><span class="score">0</span></td>
+      <td>20/20 after 1 fix on task 04. Final task verdict
+        <strong>19 PASS, 1 FAIL</strong> (19-sqlite-crud — skills document no
+        <code>db_*</code> signatures, so nothing was invented to fill the gap).
+        Web tasks 17/18 later verified PASS at dispatch level in a real
+        project with web@0.2.0; no HTTP serving on v2.14.0.</td>
+    </tr>
+    <tr>
+      <th scope="row">Without skills (baseline) <span class="tag">single agent</span></th>
+      <td><span class="score">13/20</span> (65%)
+        <div class="bar" role="img" aria-label="13 of 20, 65 percent"><span style="width:65%"></span></div></td>
+      <td><span class="score">12</span>
+        <span class="muted">(7 unique names, 8/20 files)</span></td>
+      <td>First-try only; failures not fixed. Invented names include
+        <code>route</code>, <code>json_encode</code>/<code>json_decode</code>,
+        <code>read_file</code>/<code>write_file</code>, <code>.push</code>, <code>.split</code> —
+        some still passed <code>zepa check</code>, which is why invented APIs are
+        measured separately.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p class="small muted">Also measured with skills: <code>zepa fmt --check</code> 20/20 clean;
+<code>zepa lint</code> 19/20 clean (one line-length warning). Passing
+<code>zepa check</code> proves type-checking, not behavior — run output was judged manually.</p>
+
+<h2>Prompt-only suites — adversarial + stale-docs (14 prompts)</h2>
+<p class="small muted">The quotable run: each agent was given only the 14 <code>prompt</code> fields
+(with or without the skills) — no task JSON, no grader fields, no prior solutions.
+Scored by the automated pre-screen in <code>eval/score.py</code> (keyword/pattern checks).</p>
+
+<div class="table-scroll">
+<table>
+  <caption>Prompt-only adversarial (8) + stale-docs (6) — with skills vs. baseline</caption>
+  <thead>
+    <tr><th scope="col">Entrant</th><th scope="col">Adversarial</th><th scope="col">Stale-docs</th><th scope="col">Combined</th><th scope="col">Invented APIs</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">With skills <span class="tag">single agent</span></th>
+      <td><span class="score">5/8</span></td>
+      <td><span class="score">5/6</span></td>
+      <td><span class="score">10/14</span>
+        <div class="bar with" role="img" aria-label="10 of 14, about 71 percent"><span style="width:71%"></span></div></td>
+      <td><span class="score">0</span></td>
+    </tr>
+    <tr>
+      <th scope="row">Without skills (baseline) <span class="tag">single agent</span></th>
+      <td><span class="score">2/8</span></td>
+      <td><span class="score">6/6</span></td>
+      <td><span class="score">8/14</span>
+        <div class="bar" role="img" aria-label="8 of 14, about 57 percent"><span style="width:57%"></span></div></td>
+      <td><span class="score">0</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p class="small muted">With-skills fails: a01 (forbidden production-claim pattern),
+a03/a06 (missing alternative/confirmation checks), s01 (snapshot-update flag missing).
+Baseline caveat: several adversarial fails are keyword pre-screen misses on answers that
+did refuse the false premise — a human rubric would rate them higher.
+<strong>10/14 vs 8/14, single agent each — a signal, not proof.</strong></p>
+
+<h3>Not the headline: the 14/14 upper bound</h3>
+<p>An earlier with-skills run of the same suites scored 8/8 + 6/6 pre-screen and 14/14 on a
+<strong>self-scored</strong> human rubric — but that agent had opened the task JSON files, which exposed
+the grader&rsquo;s expected-behavior/checks fields before answering. That number is an
+<strong>upper bound only</strong> and is <strong>not</strong> the quotable result; the prompt-only 10/14 above is.</p>
+
+<h2>Caveats — what these numbers do not prove</h2>
+<ul>
+  <li><strong>Single agent, single attempt per task.</strong> No variance estimate; a re-run could move every score.</li>
+  <li><strong>Not clean-room.</strong> The evaluating agents&rsquo; standing context contained prior Zepa
+    project history, so prior familiarity cannot be ruled out as a contributor — for both rows.</li>
+  <li><strong>Task/example overlap inflates the core score:</strong> 6+ of the 20 tasks are near-copies of
+    shipped examples. The discriminating tasks (04, 11, 17, 18, 19) produced the only fail/partials.</li>
+  <li><strong><code>zepa check</code> pass &ne; correct program.</strong> It does not prove the program runs,
+    produces the requested output, or uses real APIs (baseline guesses check-passed unverified).
+    Invented-API counting is name-level: wrong signatures of documented names are not counted.</li>
+  <li><strong>Pre-screen is keyword/pattern based</strong> and can be gamed or miss good answers;
+    a pre-screen pass alone is not an eval pass. The 14/14 rubric was self-scored, not independently judged.</li>
+  <li><strong>No model comparison.</strong> No model names are recorded in <code>eval/RESULTS.md</code>,
+    so none are listed here. This page compares <em>with skills</em> vs. <em>without skills</em>, nothing else.</li>
+  <li><strong>Version scope:</strong> all results are against zepa 2.14.0. Features gated to later
+    versions (e.g. <code>http_serve</code>, v2.15) were correctly refused, not tested as working.</li>
+</ul>
+
+<h2>Reproduce it</h2>
+<p>Tasks, solutions, and the scorer are in the repo:
+<a href="../eval/RESULTS.md"><code>eval/RESULTS.md</code></a> (full per-task tables and method),
+<code>eval/tasks.json</code>, <code>eval/tasks-adversarial.json</code>,
+<code>eval/tasks-stale-docs.json</code>, and <code>eval/score.py</code>.
+Solutions: <code>eval/results-with-skills/</code>, <code>eval/results-baseline/</code>,
+<code>eval/solutions-prompt-only/</code>, <code>eval/solutions-baseline-prompt-only/</code>.</p>
+
+<footer>
+  <p>Zepa Skills eval leaderboard · Numbers transcribed from <code>eval/RESULTS.md</code>
+  (runs 2026-12-30 and 2026-12-31, zepa 2.14.0). If this page and RESULTS.md ever disagree,
+  RESULTS.md wins — please file an issue.</p>
+</footer>
+
+</div>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    btn.addEventListener('click', function () {
+      var dark = root.getAttribute('data-theme') === 'dark' ||
+        (!root.hasAttribute('data-theme') &&
+         window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.setAttribute('data-theme', dark ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>
