@@ -61,6 +61,13 @@ Manifest adds `[web]`, `[frontend]`, `[database]` sections
 (`driver = "sqlite"`). Add the framework with `zepa add web`, then
 `zepa lock` + `zepa install`; commit `zepa.toml` + `zepa.lock`.
 
+Verified 2026-12-31 (v2.14.0 + web 0.2.0): the scaffold's local
+`web.zp` shadows the installed package, so `import "web"` resolves
+locally and `web_request` is undefined. Rename/remove the local
+`web.zp` (and fix scaffold `main.zp`, which expects its `web_app`)
+before using package APIs — or start from `zepa init` + `zepa add web`,
+which composes cleanly.
+
 ## Core model
 
 - **Shape** — data model: `web_shape(name, fields, expose, opts)`

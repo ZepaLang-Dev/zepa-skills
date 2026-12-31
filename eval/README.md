@@ -27,10 +27,18 @@ after-fix-loop results; do not merge them into one number.
 
 - **No `zepa` binary = UNVERIFIED**, exit code 3. The script never
   reports a pass it did not run.
-- **Invented-API count is a placeholder (`null`)**, not a measurement.
-  Counting invented builtins needs a reference list of real
-  builtins/packages to diff against; until that exists, the script
-  reports diagnostic count as a clearly labelled proxy only.
+- **Invented-API count is measured, name-level only.** The scorer
+  extracts documented callables from `skills/*/SKILL.md` and
+  `skills/*/references/*.md` (call forms, whole-span names, slash
+  lists, ```zepa blocks) plus the 79 registry package names for
+  `import "name"` checks, then reports per-file distinct called
+  names not in that set (`.push(...)`-style method calls count;
+  names defined in the solution do not). It is a lower bound:
+  a documented name with a wrong signature/form is not counted
+  (check diagnostics cover that), and whole-span extraction is
+  permissive. `http_serve` calls are reported as version-gated
+  (v2.15, not v2.14.0), not invented. Invented findings do not
+  change the exit code.
 - Missing files count as not attempted, never as passes.
 - Passing `zepa check` proves the code type-checks, not that it does
   what the prompt asked. A human (or a run-and-compare step) still
