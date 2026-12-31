@@ -1,10 +1,5 @@
 # Zepa Skills + MCP
 
-[![CI](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/ZepaLang-Dev/zepa-skills)](https://github.com/ZepaLang-Dev/zepa-skills/releases)
-[![License: MIT](https://img.shields.io/github/license/ZepaLang-Dev/zepa-skills)](LICENSE)
-[![Zepa pinned](https://img.shields.io/badge/Zepa-v2.14.0%20pinned-blue)](https://github.com/hidecard/zepa/releases/tag/v2.14.0)
-
 သင့် AI coding agent ကို [Zepa](https://github.com/hidecard/zepa) အစစ်
 သင်ပေးပြီး compiler အစစ်နဲ့ ကိုယ်တိုင် စစ်ခိုင်းပါ။
 
@@ -40,13 +35,9 @@ API key မလို။ Skills နဲ့ checking အတွက် network မလ
   ဒါက runtime ရဲ့ capability gate ပဲ၊ **OS sandbox မဟုတ်ဘူး** —
   child process က သင့် user အဖြစ်ပဲ run တာမို့ ကိုယ်တိုင် CLI နဲ့
   run မယ့် code ကိုပဲ run ပါ။
-- Latest release: **v0.2.0** (Linux + Windows `zepa-mcp` + skills zip;
-  unsigned, macOS မပါ)။ ဒီ repo က အသစ် (2026-12-30 စတယ်)။
-- Eval (golden task ၂၀ ခု, `eval/RESULTS.md`): skills ပါရင် first-try
-  `zepa check` pass **19/20**, final **20/20** (task verdict: 17 pass /
-  2 partial / 1 fail); skills မပါတဲ့ baseline first-try **13/20**
-  (2026-12-31, clean-room မဟုတ်)။ Sample သေးတာမို့ သက်သေအဖြစ် မဟုတ်ဘဲ
-  signal အဖြစ်ပဲ မှတ်ပါ။
+- ဒီ repo က အသစ် (2026-12-30 စတယ်)။ Eval number တွေကို `eval/` ကနေ
+  တိုင်းပြီးမှ publish လုပ်မယ် — skills ပါ/မပါ နှစ်မျိုးလုံး။ အဲဒီအထိ
+  quality claim တွေကို မသက်သေပြရသေးဘူးလို့ မှတ်ပါ။
 
 ## Skills install လုပ်နည်း
 
@@ -116,11 +107,14 @@ skills/     agent skill ၄ ခု (SKILL.md + references/)
 mcp/        Rust MCP server -> zepa-mcp (stdio, tool ၉ ခု၊ untrusted-mode zepa_run အပါ)
 examples/   Zepa repo က ကူးထားတဲ့ verified .zp example တွေ
 eval/       golden task ၂၀ ခု + scoring script (pass % / invented API)
-tools/      skill frontmatter lint + code-block extractor (CI အတွက်)
+tools/      skill lint + code-block extractor + MCP docs snapshot generator
 ```
 
 Skill တွေထဲက code block တိုင်းကို CI မှာ extract လုပ်ပြီး စစ်တယ် —
 agent ကူးရေးတဲ့ example တွေက compile တကယ်ရတဲ့ example တွေပဲ။
+MCP server ရဲ့ bundled offline docs (`mcp/data/docs.json`) ကို
+`tools/generate_docs_snapshot.py` နဲ့ skill တွေကနေ generate လုပ်တယ် —
+အဲဒီဖိုင်ကို လက်နဲ့ မပြင်ရ၊ `skills/` နဲ့ drift ဖြစ်ရင် CI fail တယ်။
 
 ## Links
 
@@ -140,22 +134,8 @@ syntax/builtin/package ကို လုံးဝ မရေးရ၊ code example
 ```bash
 python3 tools/lint_skills.py
 python3 tools/extract_code_blocks.py
+python3 tools/generate_docs_snapshot.py --check
 ```
-
-Full guide: [CONTRIBUTING.md](CONTRIBUTING.md) — skill ထည့်/ပြင်နည်း,
-verification rule, eval contribution နဲ့ PR flow။
-
-## Community
-
-- **Contribute:** [CONTRIBUTING.md](CONTRIBUTING.md) ·
-  [Code of Conduct](CODE_OF_CONDUCT.md)
-- **Bug report / skill တောင်းရန်:**
-  [Issues](https://github.com/ZepaLang-Dev/zepa-skills/issues/new/choose)
-  (template တွေက Zepa version နဲ့ `zepa check --json` output တောင်းတယ်)
-- **မေးခွန်း & idea များ:**
-  [Discussions](https://github.com/ZepaLang-Dev/zepa-skills/discussions)
-- **Language ကိုယ်တိုင်:** [Zepa repo](https://github.com/hidecard/zepa) ·
-  [Docs](https://zepalang-dev.github.io/Zepa-Docs/)
 
 ## License
 
