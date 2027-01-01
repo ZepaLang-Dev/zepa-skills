@@ -1,6 +1,6 @@
 {
-  "zepa_version": "2.14.0",
-  "note": "Curated from hidecard/zepa examples/ at v2.14 line; http_serve example excluded (v2.15).",
+  "zepa_version": "2.15.0",
+  "note": "Curated from hidecard/zepa examples/ at the v2.14 line, bundled for the v2.15.0 target; http_serve example not yet included.",
   "examples": [
     {
       "name": "hello",

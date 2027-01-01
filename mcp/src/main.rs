@@ -34,7 +34,7 @@ use std::time::{Duration, Instant};
 
 const SERVER_NAME: &str = "zepa-mcp";
 const SERVER_VERSION: &str = env!("CARGO_PKG_VERSION");
-const ZEPA_DOCS_VERSION: &str = "2.14.0";
+const ZEPA_DOCS_VERSION: &str = "2.15.0";
 const PROTOCOL_VERSIONS: [&str; 3] = ["2026-07-28", "2025-11-25", "2025-06-18"];
 const MAX_OUTPUT_BYTES: usize = 64 * 1024;
 /// Cap on one newline-delimited request. The largest legitimate
@@ -182,7 +182,7 @@ const INSTRUCTIONS: &str = "Zepa language tools. Never invent Zepa syntax, built
 search docs/packages/examples first, then verify code with zepa_check. zepa_run executes inline \
 source only (no file path) under the runtime's untrusted mode: filesystem and network access are \
 denied, with a hard timeout and capped output; it is not an OS sandbox. \
-Bundled docs describe Zepa v2.14.0; http_serve is v2.15+, not in v2.14.";
+Bundled docs describe Zepa v2.15.0; http_serve is v2.15+, not in v2.14.";
 
 fn handle_request(req: &Value) -> Option<Value> {
     // Malformed JSON-RPC shapes get -32600, not a silent drop:
@@ -334,13 +334,13 @@ fn tool_definitions() -> Value {
         {"name": "zepa_lint", "description": "Style lint a .zp file (wraps `zepa lint --json`): tabs, trailing whitespace, long lines.",
          "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"path": path_prop("Path to .zp file")}, "required": ["path"]}},
-        {"name": "zepa_search_packages", "description": "Search the Zepa package registry (79 official packages at v2.14) by name, description, or keyword. Only use packages found here — never invent one.",
+        {"name": "zepa_search_packages", "description": "Search the Zepa package registry (79 official packages) by name, description, or keyword. Only use packages found here — never invent one.",
          "annotations": read_only_open(),
          "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer", "minimum": 1, "maximum": 50}}, "required": ["query"]}},
         {"name": "zepa_package_info", "description": "Full registry record for one package by exact name (version, description, keywords, required Zepa version).",
          "annotations": read_only_open(),
          "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}},
-        {"name": "zepa_docs_search", "description": "Search bundled offline Zepa docs (v2.14.0 snapshot): CLI, check/doctor/fmt/lint JSON, language basics, packages, Zepa Web limits.",
+        {"name": "zepa_docs_search", "description": "Search bundled offline Zepa docs (v2.15.0 snapshot): CLI, check/doctor/fmt/lint JSON, language basics, packages, Zepa Web limits.",
          "annotations": read_only_closed(),
          "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
         {"name": "zepa_example", "description": "Return a real example program from the Zepa repo by name (hello, collections, error-handling, modules, data, tasks). Omit name to list examples.",
@@ -1117,7 +1117,7 @@ fn prompt_definitions() -> Value {
          "arguments": [{"name": "name", "required": true}, {"name": "kind", "required": false, "description": "cli | web | library"}]},
         {"name": "fix-zepa-error", "description": "Fix a Zepa diagnostic using the check loop",
          "arguments": [{"name": "error", "required": true}]},
-        {"name": "zepa-web-api", "description": "Build a Zepa Web API resource (honest v2.14 limits)",
+        {"name": "zepa-web-api", "description": "Build a Zepa Web API resource (honest v2.15 limits)",
          "arguments": [{"name": "resource", "required": true}]}
     ])
 }
@@ -1146,9 +1146,9 @@ fn get_prompt(params: &Value) -> Result<Value, (i64, String)> {
             arg("error", "(paste diagnostic)")),
         "zepa-web-api" => format!(
             "Build a Zepa Web API for resource '{}'. First zepa_docs_search 'web' for honest v{ZEPA_DOCS_VERSION} limits \
-             (dispatch core in v2.14, http_serve v2.15+, SQLite runs, argon2id pending) and zepa_search_packages 'web'. \
-             Write routes/handlers using only documented syntax, then zepa_check until green. State clearly which parts \
-             cannot run yet on v2.14 instead of faking a server.",
+             (dispatch core, http_serve available in v2.15 as a loopback dev server with no TLS, SQLite runs, argon2id pending) \
+             and zepa_search_packages 'web'. Write routes/handlers using only documented syntax, then zepa_check until green. \
+             State clearly that serving needs v2.15+ and is not production hosting.",
             arg("resource", "items")),
         other => return Err((-32602, format!("Unknown prompt: {other}"))),
     };

@@ -26,8 +26,9 @@ v2.14.0 CLI). Upstream `error_handling.zp` was dropped
 because it fails that check (`ZEPA-TYPE-001` on its `-> text`
 annotation) — an example agents copy must compile.
 
-Not copied on purpose: `http_serve_hello.zp` (http_serve is v2.15,
-not in the v2.14 release these skills target), `telegram_bot.zp`
+Not copied yet: `http_serve_hello.zp` (`http_serve` is available
+in the v2.15.0 release these skills now target; re-copy and verify
+that example from upstream before adding it here), `telegram_bot.zp`
 (needs a bot token/network), and the larger project examples
 (`csv_stats.zp`, `agent-starter/`, `sqlite-crud/`, ...). See the
 upstream repo for those.

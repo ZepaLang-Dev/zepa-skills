@@ -10,7 +10,7 @@ env:
   # Single source of truth: config/zepa-version.json -- bump with
   # tools/update_version.py --to X.Y.Z --apply (it rewrites this
   # line and every other pin site; CI --check fails on drift).
-  ZEPA_VERSION: "2.14.0"
+  ZEPA_VERSION: "2.15.0"
 
 # Linux + Windows only. No macOS: GitHub Actions billing/runner limits.
 jobs:
@@ -97,7 +97,7 @@ jobs:
   # language they teach.
   #
   # Exclusions: none. Verified against the released v2.14.0 binary that
-  # all 36 files pass standalone check today (9 extracted skill blocks +
+  # all 36 files passed standalone check (9 extracted skill blocks +
   # 7 examples/*.zp + 20 eval/results-with-skills/*.zp), including:
   #   - 17-web-route.zp / 18-web-form.zp: pass because `zepa check` on a
   #     single file does not resolve `import "web"`; this gate proves

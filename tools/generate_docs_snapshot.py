@@ -92,7 +92,7 @@ TOPICS = [
     ),
     (
         "web-limits",
-        "Zepa Web honest limits (v2.14)",
+        "Zepa Web honest limits (v2.15)",
         [("skills/zepa-web/SKILL.md", "Honest limits (current, verified)")],
     ),
 ]

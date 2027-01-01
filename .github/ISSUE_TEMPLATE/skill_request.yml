@@ -9,7 +9,7 @@ body:
         New skills are a maintenance commitment and overlapping skills
         confuse agent triggering, so scope is agreed here before anyone
         writes one. Coverage must exist in the pinned Zepa release
-        (currently v2.14.0) — features only on master get labelled
+        (currently v2.15.0) — features only on master get labelled
         version-gated, not documented as available.
   - type: dropdown
     id: kind

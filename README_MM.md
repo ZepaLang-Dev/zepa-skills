@@ -1,7 +1,7 @@
 # Zepa Skills + MCP
 
 
-> **Platform:** Zepa CLI v2.14.0 — Linux + Windows. `zepa-mcp` — Linux, Windows, macOS (arm64). Unsigned; macOS CLI pending.
+> **Platform:** Zepa CLI v2.15.0 — Linux, Windows, macOS. `zepa-mcp` — Linux, Windows, macOS (arm64). Unsigned.
 
 သင့် AI coding agent ကို [Zepa](https://github.com/hidecard/zepa) အစစ်
 သင်ပေးပြီး compiler အစစ်နဲ့ ကိုယ်တိုင် စစ်ခိုင်းပါ။
@@ -24,11 +24,12 @@ API key မလို။ Skills နဲ့ checking အတွက် network မလ
 
 ## အခြေအနေ အမှန်အတိုင်း
 
-- **Zepa v2.14.0** အတွက် (Zepa CLI က Linux + Windows binary ပဲ
-  ရှိသေးတယ်၊ macOS CLI ကျန်သေး — အောက်က `zepa-mcp` macOS build
-  နဲ့ သပ်သပ်စီပါ)။
-- `http_serve` က master မှာ **v2.15 အတွက် — v2.14 မှာ မပါဘူး**။
-  `zepa-web` skill မှာ version-gated feature တွေကို ဒီလိုပဲ label တပ်ထားတယ်။
+- **Zepa v2.15.0** အတွက် (Zepa CLI က Linux, Windows, macOS
+  binary တွေ ရှိပါတယ်)။
+- `http_serve` က **v2.15 မှာ ရပါပြီ** (loopback development
+  server, sequential, TLS မပါ — production server မဟုတ်ပါ)။
+  v2.14 နဲ့ အရင် version တွေမှာ မပါဘူး။ `zepa-web` skill မှာ
+  version-gated feature တွေကို ဒီလိုပဲ label တပ်ထားတယ်။
 - Registry: **79 packages live, web 0.2.0**။
 - MCP tool **၉ ခု** ရှိတယ်။ ၈ ခုက read/check only။ ကိုးခုမြောက်
   `zepa_run` (V1.1) က **inline source ပဲ** run တယ် (file path မရ)

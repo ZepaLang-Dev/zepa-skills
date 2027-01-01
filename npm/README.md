@@ -77,8 +77,9 @@ Environment variables:
 
 ## Honest limits
 
-- Targets **Zepa v2.14.0**. `http_serve` is on master for v2.15 — it is
-  not in v2.14, and the docs snapshot says so.
+- Targets **Zepa v2.15.0**. `http_serve` is available in v2.15
+  (loopback dev server, no TLS; not in v2.14 or older), and the
+  docs snapshot says so.
 - `zepa_run` runs inline source under `ZEPA_UNTRUSTED=1` +
   `ZEPA_OFFLINE=1` (filesystem/network denied by the runtime, fresh temp
   dir, scrubbed env, hard timeout, capped output). That is the

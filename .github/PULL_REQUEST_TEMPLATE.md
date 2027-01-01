@@ -1,7 +1,7 @@
 <!--
 Thanks for contributing. One topic per PR. Read CONTRIBUTING.md first —
 especially the verification rule: every Zepa code block in the skills
-must pass `zepa check` on the pinned Zepa version (currently v2.14.0),
+must pass `zepa check` on the pinned Zepa version (currently v2.15.0),
 enforced by the CI docs-drift gate.
 Tick only what you actually ran. An unticked box with a reason is fine;
 a ticked box you didn't run is not.
@@ -58,5 +58,5 @@ cargo test / eval (if applicable):
 
 ## Notes for the reviewer
 
-<!-- Anything unverified, platform-specific (Linux/Windows; macOS
-     pending), or deliberately left for a follow-up. -->
+<!-- Anything unverified, platform-specific (Linux/Windows/macOS),
+     or deliberately left for a follow-up. -->

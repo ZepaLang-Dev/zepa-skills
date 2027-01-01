@@ -2,9 +2,9 @@
 name: zepa-web
 description: Build or modify a Zepa Web app — routes, Shape/Action/Screen, templates (@{}), forms/CSRF, ORM/SQLite, auth/sessions, admin, or API endpoints in .zp files. Use for any web/API work in a Zepa project.
 license: MIT
-compatibility: Requires the zepa CLI (v2.14.0 Latest) and the registry web package 0.2.0. http_serve serving is master-for-v2.15, not in v2.14.0.
+compatibility: Requires the zepa CLI (v2.15.0 Latest) and the registry web package 0.2.0. http_serve serving is available in v2.15 (loopback dev server, no TLS).
 metadata:
-  zepa-version: "2.14.0"
+  zepa-version: "2.15.0"
   web-package: "0.2.0"
   skill-version: "0.1.0"
 ---
@@ -31,15 +31,18 @@ https://zepalang-dev.github.io/Zepa-Docs/web/ (EN + MM).
    changed files, `zepa web check`, `zepa test`. No green check,
    no "done".
 5. State the honest limits below whenever they affect the task.
-   Never claim a runnable production server on v2.14.0.
+   Never claim a runnable production server: `http_serve` (v2.15+)
+   is a loopback dev server, not production hosting.
 
 ## Honest limits (current, verified)
 
-- **`http_serve` is on master for v2.15 — NOT in v2.14.0.** On
-  v2.14 the web package is a dispatch core: handlers are functions
+- **`http_serve` is available in v2.15** (loopback dev server,
+  sequential, no TLS) — it is NOT in v2.14 or older. The web
+  package is a dispatch core: handlers are functions
   `request -> response` exercised via `web_dispatch(...)` in tests
-  and demos. `zepa dev` runs the scaffold's declared development/
-  reference server; it is not a production server claim (no TLS
+  and demos, and plugged into `http_serve` to serve locally.
+  `zepa dev` runs the scaffold's declared development/reference
+  server; neither is a production server claim (no TLS
   termination, no horizontal scaling story).
 - **Password hashing is salted iterated SHA-256, not argon2id.**
   Argon2id is pending. Do not claim bcrypt/argon2-grade auth.
@@ -155,9 +158,9 @@ export fn routes():
 Inspect without listening: `zepa web routes --json`,
 `zepa explain route /posts/1 --json`.
 
-## Serving (v2.15+, do not use on v2.14)
+## Serving (v2.15+)
 
-On master the handler plugs into `http_serve` (loopback dev server,
+The handler plugs into `http_serve` (loopback dev server,
 sequential, no TLS):
 
 ```zepa
@@ -165,10 +168,13 @@ fn app(request):
     if request["path"] == "/":
         return {"status": 200, "body": "hello zepa", "content_type": "text/plain"}
     return {"status": 404, "body": "not found", "content_type": "text/plain"}
+
+http_serve(8080, app)
 ```
 
-That handler shape is current; calling `http_serve(port, app)`
-requires a post-v2.14 build. Label it as such in any code you write.
+Calling `http_serve(port, app)` requires v2.15+; on v2.14 or
+older, exercise the handler via `web_dispatch` instead and say
+serving needs an upgrade.
 
 ## Workflow
 

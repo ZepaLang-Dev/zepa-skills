@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zepa Doctor — what actually works in your version</title>
-<meta name="description" content="Pick your Zepa version (v2.14.0 or master / v2.15) and see an honest feature-availability table: http_serve, argon2id, SQLite, postgres/redis builders, registry 79 / web 0.2.0.">
+<meta name="description" content="Pick your Zepa version (v2.15.0 or master) and see an honest feature-availability table: http_serve, argon2id, SQLite, postgres/redis builders, registry 79 / web 0.2.0.">
 <style>
   :root{
     color-scheme: light;
@@ -150,18 +150,18 @@
     <fieldset class="picker">
       <legend class="sr-only">Zepa version</legend>
       <div class="version">
-        <input type="radio" name="version" id="v214" value="v214" checked>
-        <label for="v214">
-          <span class="vname">v2.14.0 <span class="tag">Latest release</span></span>
-          <span class="vsub">The released CLI (Linux + Windows binaries). This is what
-            the skills in this repo are pinned and verified against.</span>
+        <input type="radio" name="version" id="v215" value="v215" checked>
+        <label for="v215">
+          <span class="vname">v2.15.0 <span class="tag">Latest release</span></span>
+          <span class="vsub">The released CLI (Linux, Windows and macOS binaries). This
+            is what the skills in this repo are pinned against.</span>
         </label>
       </div>
       <div class="version">
         <input type="radio" name="version" id="vmaster" value="master">
         <label for="vmaster">
-          <span class="vname">master → v2.15 <span class="tag preview">Unreleased</span></span>
-          <span class="vsub">Built from the master branch, heading for v2.15. Newer
+          <span class="vname">master <span class="tag preview">Unreleased</span></span>
+          <span class="vsub">Built from the master branch, newer than v2.15.0. Newer
             features land here first — but nothing here is a release promise yet.</span>
         </label>
       </div>
@@ -203,8 +203,9 @@
     </div>
     <noscript>
       <p><strong>JavaScript is off, so the picker cannot switch the table.</strong>
-      The short version: on <strong>v2.14.0</strong> there is no <code>http_serve</code>
-      (it is on master for v2.15), password hashing is salted iterated SHA-256
+      The short version: on <strong>v2.15.0</strong> <code>http_serve</code> is
+      available as a loopback dev server (no TLS, not production hosting),
+      password hashing is salted iterated SHA-256
       (argon2id pending), SQLite is the only database that runs, and the
       postgres / redis packages are builder-only. The registry has 79 packages
       live with <code>web</code> at 0.2.0.</p>
@@ -222,7 +223,7 @@ zepa doctor --json</pre>
     </div>
     <ul class="plain">
       <li><code>zepa --version</code> tells you which column above applies to you.
-        If it does not say 2.14.0 and you did not build from master, upgrade first.</li>
+        If it does not say 2.15.0 and you did not build from master, upgrade first.</li>
       <li><code>zepa doctor --json</code> reports version + project health in a
         versioned envelope (<code>schema_version: 1</code>) — the same check the
         MCP <code>zepa_doctor</code> tool runs for your agent.</li>
@@ -234,9 +235,9 @@ zepa doctor --json</pre>
   </section>
 
   <footer>
-    <p>Snapshot dated 2026-12-31, from the skills in this repo
+    <p>Snapshot dated 2027-01-02, from the skills in this repo
       (<a href="https://github.com/ZepaLang-Dev/zepa-skills">ZepaLang-Dev/zepa-skills</a>),
-      which are pinned to Zepa v2.14.0. A listing is not feature-complete: many
+      which are pinned to Zepa v2.15.0. A listing is not feature-complete: many
       registry packages are pure or builder helpers — read each description literally.
       When this page and the live registry disagree, the live registry wins.</p>
   </footer>
@@ -248,67 +249,68 @@ zepa doctor --json</pre>
    Each row carries one honest entry per version; nothing is upgraded by wishful thinking. */
 var ROWS = [
   { cat:"CLI", feature:"Core CLI — check / fmt / lint / test / doctor",
-    v214:{s:"ok",label:"Runs",note:"<code>zepa check --json</code>, <code>fmt</code>, <code>lint</code>, <code>test</code>, <code>doctor --json</code> (schema_version 1). Exit codes: 0 ok, 1 findings, 2 usage error."},
-    master:{s:"ok",label:"Runs",note:"Same CLI surface as v2.14.0, plus unreleased master work. If a command only exists on master, it is not in your released install."} },
+    v215:{s:"ok",label:"Runs",note:"<code>zepa check --json</code>, <code>fmt</code>, <code>lint</code>, <code>test</code>, <code>doctor --json</code> (schema_version 1). Exit codes: 0 ok, 1 findings, 2 usage error."},
+    master:{s:"ok",label:"Runs",note:"Same CLI surface as v2.15.0, plus unreleased master work. If a command only exists on master, it is not in your released install."} },
   { cat:"CLI", feature:"Release binaries",
-    v214:{s:"warn",label:"Linux + Windows",note:"v2.14.0 Latest ships Linux + Windows binaries. A macOS CLI binary is still pending (separate from the zepa-mcp macOS builds)."},
-    master:{s:"warn",label:"Build it yourself",note:"Master has no release binaries until v2.15 ships. Building from source is the only way to run it today."} },
+    v215:{s:"ok",label:"Linux + Windows + macOS",note:"v2.15.0 Latest ships Linux, Windows and macOS CLI binaries. Binaries are unsigned."},
+    master:{s:"warn",label:"Build it yourself",note:"Master has no release binaries until the next release ships. Building from source is the only way to run it today."} },
   { cat:"Web", feature:"<code>http_serve(port, handler)</code>",
-    v214:{s:"bad",label:"Not in v2.14.0",note:"<strong>v2.15 only.</strong> Do not write serving code against it on v2.14.0 — it will not check or run. Use dispatch-level tests instead (next row)."},
-    master:{s:"warn",label:"On master, unreleased",note:"Landed on master for <strong>v2.15</strong> as a loopback dev server. Present if you build master; not a released or production-server promise (no TLS termination, no scaling story)."} },
+    v215:{s:"ok",label:"Runs",note:"<strong>Available in v2.15.</strong> Loopback dev server, sequential, no TLS — not a production-server promise (no TLS termination, no scaling story). Not in v2.14 or older."},
+    master:{s:"ok",label:"Runs",note:"Same loopback dev server as v2.15.0 (sequential, no TLS); still not a production-server promise."} },
   { cat:"Web", feature:"Zepa Web dispatch core (<code>web</code> 0.2.0)",
-    v214:{s:"ok",label:"Runs",note:"Shape / Action / Screen, routing, templates (<code>@{}</code>), forms/CSRF, ORM, admin, auth/session. Handlers are <code>request -&gt; response</code> functions exercised via <code>web_dispatch(...)</code> in tests and demos. <code>zepa dev</code> runs the scaffold's development/reference server — not a production claim."},
-    master:{s:"ok",label:"Runs",note:"Same dispatch core; on master the handler can plug into <code>http_serve</code> (row above). The registry <code>web</code> package itself is still 0.2.0."} },
+    v215:{s:"ok",label:"Runs",note:"Shape / Action / Screen, routing, templates (<code>@{}</code>), forms/CSRF, ORM, admin, auth/session. Handlers are <code>request -&gt; response</code> functions exercised via <code>web_dispatch(...)</code> in tests and demos, and plugged into <code>http_serve</code> (row above) to serve locally. <code>zepa dev</code> runs the scaffold's development/reference server — not a production claim."},
+    master:{s:"ok",label:"Runs",note:"Same dispatch core and <code>http_serve</code> serving as v2.15.0. The registry <code>web</code> package itself is still 0.2.0."} },
   { cat:"Web", feature:"Password hashing / argon2id",
-    v214:{s:"warn",label:"SHA-256, not argon2id",note:"Salted iterated SHA-256 hash/verify. <strong>Argon2id is pending</strong> — do not claim bcrypt/argon2-grade auth on v2.14.0."},
-    master:{s:"warn",label:"Argon2id pending / master",note:"Argon2id work is on the master track for v2.15; it is <strong>not in any release yet</strong>. Until v2.15 ships and you upgrade, your hashing is still salted iterated SHA-256."} },
+    v215:{s:"warn",label:"SHA-256, not argon2id",note:"Salted iterated SHA-256 hash/verify. <strong>Argon2id is pending</strong> — do not claim bcrypt/argon2-grade auth on v2.15.0."},
+    master:{s:"warn",label:"Argon2id pending",note:"Argon2id is <strong>not in any release yet</strong>. Until it ships and you upgrade, your hashing is still salted iterated SHA-256."} },
   { cat:"Web", feature:"Inertia adapter (React / Vue / Vite)",
-    v214:{s:"warn",label:"Protocol only",note:"Protocol-compatible by design; end-to-end verification is pending. React/Vue/Vite output can be built externally and copied into <code>public/</code> — the runtime does not run npm/Node."},
+    v215:{s:"warn",label:"Protocol only",note:"Protocol-compatible by design; end-to-end verification is pending. React/Vue/Vite output can be built externally and copied into <code>public/</code> — the runtime does not run npm/Node."},
     master:{s:"warn",label:"Protocol only",note:"Same status on master: protocol harness checks pass locally, a real browser mount is still the open verification step."} },
   { cat:"Database", feature:"SQLite (<code>db_open / db_exec / db_query</code>)",
-    v214:{s:"ok",label:"Runs",note:"<strong>The database that runs.</strong> Capability-gated, workspace-confined <code>db_*</code> builtins; additive migrations (ADD COLUMN plans, never auto-drop); <code>zepa db check|plan|inspect|migrate</code>."},
+    v215:{s:"ok",label:"Runs",note:"<strong>The database that runs.</strong> Capability-gated, workspace-confined <code>db_*</code> builtins; additive migrations (ADD COLUMN plans, never auto-drop); <code>zepa db check|plan|inspect|migrate</code>."},
     master:{s:"ok",label:"Runs",note:"Still the only database that runs end-to-end on master. Plan production data on SQLite until a driver below actually connects."} },
   { cat:"Database", feature:"Postgres package (<code>postgres</code> 0.1.0)",
-    v214:{s:"info",label:"Builder-only",note:"SQL dialect builder: DSN, placeholders, quoting, DDL, upsert. <strong>No driver — it does not connect.</strong> Never write code assuming a live Postgres connection."},
+    v215:{s:"info",label:"Builder-only",note:"SQL dialect builder: DSN, placeholders, quoting, DDL, upsert. <strong>No driver — it does not connect.</strong> Never write code assuming a live Postgres connection."},
     master:{s:"info",label:"Builder-only",note:"Still builder-only on master. A connection-handle/driver batch is owed before this can run queries; until then it generates SQL text only."} },
   { cat:"Database", feature:"Redis package (<code>redis</code> 0.1.0)",
-    v214:{s:"info",label:"Builder-only",note:"RESP2 protocol encode/decode + command builders. Pure text, <strong>no socket, no TCP driver</strong> — it cannot talk to a Redis server."},
+    v215:{s:"info",label:"Builder-only",note:"RESP2 protocol encode/decode + command builders. Pure text, <strong>no socket, no TCP driver</strong> — it cannot talk to a Redis server."},
     master:{s:"info",label:"Builder-only",note:"Treat as builder-only: no released TCP path to a real Redis yet, and real-server verification is still owed. Do not design caching/sessions around a live Redis connection today."} },
   { cat:"Database", feature:"MySQL / MongoDB packages",
-    v214:{s:"info",label:"Builder-only",note:"<code>mysql</code>: SQL dialect builder, no driver. <code>mongodb</code>: pure document/URI builders. Neither connects."},
+    v215:{s:"info",label:"Builder-only",note:"<code>mysql</code>: SQL dialect builder, no driver. <code>mongodb</code>: pure document/URI builders. Neither connects."},
     master:{s:"info",label:"Builder-only",note:"Unchanged on master — builders and protocol helpers only, same as postgres/redis above."} },
   { cat:"Packages", feature:"Registry — 79 packages, <code>web</code> 0.2.0",
-    v214:{s:"ok",label:"Live",note:"<strong>79 packages live</strong> in the registry index; <code>web</code> is 0.2.0, the rest 0.1.0 in this snapshot. <code>zepa search / list / info / add</code> work against the live index — search live before recommending a package; this page is a dated snapshot."},
+    v215:{s:"ok",label:"Live",note:"<strong>79 packages live</strong> in the registry index; <code>web</code> is 0.2.0, the rest 0.1.0 in this snapshot. <code>zepa search / list / info / add</code> work against the live index — search live before recommending a package; this page is a dated snapshot."},
     master:{s:"ok",label:"Live",note:"Same live registry (79 packages, <code>web</code> 0.2.0). Master does not change package versions; a package listing is still not proof it is feature-complete."} },
   { cat:"Packages", feature:"Registry index signing",
-    v214:{s:"warn",label:"Pending",note:"Index signing is pending; <strong>checksum verification works</strong>. Verify checksums, and do not claim signed-registry trust yet."},
+    v215:{s:"warn",label:"Pending",note:"Index signing is pending; <strong>checksum verification works</strong>. Verify checksums, and do not claim signed-registry trust yet."},
     master:{s:"warn",label:"Pending",note:"Still pending on master. Checksum verification remains the integrity check that actually runs."} },
   { cat:"Language", feature:"Self-hosting (<code>self_hosted</code>)",
-    v214:{s:"bad",label:"Not yet",note:"<code>self_hosted=false</code>: the Rust native CLI owns complete semantics. Zepa does not yet compile/run itself end-to-end."},
+    v215:{s:"bad",label:"Not yet",note:"<code>self_hosted=false</code>: the Rust native CLI owns complete semantics. Zepa does not yet compile/run itself end-to-end."},
     master:{s:"warn",label:"In progress",note:"Self-host work is landing on master behind a fixpoint gate, but <code>self_hosted</code> is still <code>false</code> — the Rust CLI remains the reference implementation."} },
   { cat:"Language", feature:"Traits / async I/O reactor / neutral migrations",
-    v214:{s:"bad",label:"Not complete",note:"No complete traits, no production async I/O reactor, no provider-neutral migrations. If an API is not in the documented reference, do not use it — check instead of guessing."},
-    master:{s:"bad",label:"Not complete",note:"Still not complete on master. These are roadmap items, not v2.15 promises on this page."} }
+    v215:{s:"bad",label:"Not complete",note:"No complete traits, no production async I/O reactor, no provider-neutral migrations. If an API is not in the documented reference, do not use it — check instead of guessing."},
+    master:{s:"bad",label:"Not complete",note:"Still not complete on master. These are roadmap items, not release promises on this page."} }
 ];
 
 var VERDICTS = {
-  v214: {
-    title: "v2.14.0 — the released version. Build on what runs.",
-    body: "Core CLI, SQLite and the Zepa Web dispatch core (web 0.2.0) run today. " +
-          "http_serve is NOT in this version (master / v2.15 only), argon2id is pending " +
-          "(hashing is salted iterated SHA-256), and postgres/redis are builder-only. " +
-          "Registry: 79 packages live, web 0.2.0."
+  v215: {
+    title: "v2.15.0 — the released version. Build on what runs.",
+    body: "Core CLI (Linux, Windows, macOS), SQLite, the Zepa Web dispatch core " +
+          "(web 0.2.0) and http_serve (loopback dev server, no TLS) run today. " +
+          "Argon2id is pending (hashing is salted iterated SHA-256), and " +
+          "postgres/redis are builder-only. Registry: 79 packages live, web 0.2.0."
   },
   master: {
-    title: "master → v2.15 — preview only. Nothing here is released.",
-    body: "http_serve exists on master for v2.15 and argon2id is on the master track, " +
-          "but neither is in a release you can download. SQLite is still the only " +
-          "database that runs; postgres/redis remain builder-only. Registry is unchanged: " +
-          "79 packages live, web 0.2.0. Pin production work to v2.14.0 behaviour."
+    title: "master — preview only. Nothing here is released.",
+    body: "Master is newer than v2.15.0, but nothing on it is a release you can " +
+          "download. http_serve already runs in v2.15.0; argon2id is still pending. " +
+          "SQLite is still the only database that runs; postgres/redis remain " +
+          "builder-only. Registry is unchanged: 79 packages live, web 0.2.0. " +
+          "Pin production work to v2.15.0 behaviour."
   }
 };
 
-var state = { version: "v214", filter: "all" };
+var state = { version: "v215", filter: "all" };
 var tbody = document.getElementById("rows");
 
 function render() {
@@ -333,7 +335,7 @@ function render() {
   var v = VERDICTS[state.version];
   document.getElementById("verdictTitle").textContent = v.title;
   document.getElementById("verdictBody").textContent = v.body;
-  var name = state.version === "v214" ? "Zepa v2.14.0 (Latest release)" : "Zepa master (unreleased, heading for v2.15)";
+  var name = state.version === "v215" ? "Zepa v2.15.0 (Latest release)" : "Zepa master (unreleased)";
   document.getElementById("tableHint").textContent =
     "Showing " + shown + " of " + ROWS.length + " features for " + name + ".";
   document.getElementById("tableCaption").textContent =

@@ -9,7 +9,7 @@ By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## The pinned version
 
 Skills target a **pinned released Zepa version** — currently
-**v2.14.0**. The pin lives in one place:
+**v2.15.0**. The pin lives in one place:
 [`config/zepa-version.json`](config/zepa-version.json), the single
 source of truth. Files that must repeat it (`ZEPA_VERSION` in
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml), each
@@ -23,14 +23,15 @@ those copies by hand.
   the pinned release.
 - Features that exist on Zepa `master` but not in the pinned release
   must be labelled as version-gated, with the version they land in.
-  Example: `http_serve` is on master for v2.15 — it is **not** in
-  v2.14.0, and the `zepa-web` skill says so explicitly.
+  Example: `http_serve` was labelled master-for-v2.15 until
+  v2.15.0 shipped; it is now documented as available in the pinned
+  release (and still absent from v2.14 and older).
 - Bumping the pin is its own PR:
   `python3 tools/update_version.py --to X.Y.Z` (dry-run diff first),
   then `--apply`. It rewrites every known pin site and the config,
   and prints what still needs manual review: version-gated prose
-  ("not in v2.14.0, master for v2.15" — its meaning changes on a
-  bump), `docs/doctor.html`, release notes, and regenerating the
+  ("not in vX, master for vY" — its meaning changes on a bump),
+  `docs/doctor.html`, release notes, and regenerating the
   MCP docs snapshot + dist formats (below). Historical mentions
   (eval results, measured numbers) are deliberately not rewritten.
   Then make the full docs-drift gate pass on the new binary. The
@@ -229,8 +230,8 @@ and PRs:
 - Never claim a check, test, eval or platform passed unless it was
   run, on that version, and you can show the output. "CI will catch
   it" is not verification.
-- Label limits plainly: unsigned builds, missing platforms (macOS
-  pending), gates that prove syntax but not runtime behaviour,
+- Label limits plainly: unsigned builds, missing platforms,
+  gates that prove syntax but not runtime behaviour,
   sandbox limits of `zepa_run` (runtime capability gate, not an OS
   sandbox).
 - If a number changes (package count, tool count, version), update

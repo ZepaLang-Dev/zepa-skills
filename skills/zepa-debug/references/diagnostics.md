@@ -2,7 +2,7 @@
 
 Grounded in `docs/CLI_CHECK_JSON_EN.md`, `docs/AI_AGENT_TOOLS_EN.md`,
 and the language guide error/troubleshooting sections of the Zepa
-repo. Describes the v2.14.0 line.
+repo. Describes the v2.15.0 line.
 
 ## JSON envelopes
 
@@ -74,7 +74,7 @@ Failing test = exit 1; usage error = exit 2; `--json` for CI.
 | `db migrate --check` pending | Migrations unapplied | `zepa db plan`, back up, migrate deliberately |
 | LSP stale diagnostics | Editor sync issue | Reopen doc; reproduce with `check --json` |
 | Frontend works dev, not deploy | Build output not in `public/` | Copy assets; serve through Zepa |
-| Missing `http_serve` | Feature is master/v2.15 | Not in v2.14.0; use dispatch-level tests |
+| Missing `http_serve` | CLI older than v2.15 | Upgrade to v2.15+; on v2.14 or older use dispatch-level tests |
 
 ## Runtime failure classes (checked, not silent)
 
