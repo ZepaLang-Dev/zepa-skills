@@ -2,9 +2,9 @@
 name: zepa-debug
 description: Diagnose and fix Zepa errors — zepa check failures, type errors, runtime errors, failing tests, fmt/lint findings, lockfile or module errors in .zp projects. Use whenever Zepa code does not check, run, or pass tests.
 license: MIT
-compatibility: Requires the zepa CLI on PATH (v2.14.0 Latest). Uses check/doctor/fmt/lint --json machine-readable output.
+compatibility: Requires the zepa CLI on PATH (v2.15.0 Latest). Uses check/doctor/fmt/lint --json machine-readable output.
 metadata:
-  zepa-version: "2.14.0"
+  zepa-version: "2.15.0"
   skill-version: "0.1.0"
 ---
 
@@ -28,10 +28,10 @@ re-check until green, then run tests.
    deleting annotations, tests, or lockfiles, and do not coerce
    types — Zepa checks annotations strictly (`let port: number =
    "8080"` is an error, by design).
-5. Version-gate your fixes: `http_serve` code cannot pass on
-   v2.14.0 (master, for v2.15). If the error is a missing
-   post-v2.14 feature, say that instead of rewriting around it
-   silently.
+5. Version-gate your fixes: `http_serve` code requires v2.15+
+   and cannot pass on v2.14 or older. If the error is a missing
+   newer-version feature, say an upgrade is needed instead of
+   rewriting around it silently.
 
 ## The loop
 
