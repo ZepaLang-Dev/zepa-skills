@@ -40,8 +40,8 @@ body:
     id: zepa-version
     attributes:
       label: Zepa version
-      description: Output of `zepa --version` (skills currently pin v2.14.0). Also paste `zepa doctor --json` output below if you have it.
-      placeholder: "e.g. 2.14.0"
+      description: Output of `zepa --version` (skills currently pin v2.15.0). Also paste `zepa doctor --json` output below if you have it.
+      placeholder: "e.g. 2.15.0"
     validations:
       required: true
   - type: input
