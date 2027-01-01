@@ -104,8 +104,8 @@ jobs:
           MCP: unzip your platform `zepa-mcp-$TAG-*.zip`, point your agent's MCP config at the `zepa-mcp` binary (see README).
 
           ### Honest status
-          - Targets Zepa **v2.14.0**. The Zepa CLI itself ships Linux+Windows binaries (macOS CLI pending); `http_serve` is master-for-v2.15, not in v2.14 — skills say so.
-          - Verified on the released Zepa v2.14.0 binary: skill blocks 9/9 + examples 7/7 check-pass, eval 19/20 PASS (invented APIs: 0), docs-drift CI gate checks 36 files against v2.14.0 on Linux+Windows. The bundled MCP docs snapshot is generated from `skills/` by `tools/generate_docs_snapshot.py` (CI fails if it drifts).
+          - Targets Zepa **v2.15.0**. The Zepa CLI ships Linux, Windows and macOS binaries; `http_serve` is available in v2.15 (loopback dev server, no TLS; not in v2.14 or older) — skills say so.
+          - Measured eval was on the released Zepa v2.14.0 binary (19/20 PASS, invented APIs: 0); the docs-drift CI gate checks skill blocks + examples + eval results against the pinned v2.15.0 binary on Linux+Windows. The bundled MCP docs snapshot is generated from `skills/` by `tools/generate_docs_snapshot.py` (CI fails if it drifts).
           - Binaries are unsigned. Verify downloads with `SHA256SUMS.txt`.
           - macOS `zepa-mcp` builds (arm64 + x86_64) are attempted in this release but are best-effort: if a macOS runner is unavailable, that asset may be absent from this release — check the asset list / `SHA256SUMS.txt` before relying on it. macOS binaries are unsigned and not notarized; on first run Gatekeeper may block them — if so, run `xattr -d com.apple.quarantine ./zepa-mcp` on the extracted binary. The npm launcher reports a clear error if the macOS asset is missing.
           EOF
