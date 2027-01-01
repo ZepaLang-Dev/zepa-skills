@@ -43,6 +43,7 @@ Usage:
   python3 eval/score.py --suite adversarial --list
   python3 eval/score.py --suite adversarial --results out-adv/
   python3 eval/score.py --suite stale-docs --results out-stale/
+  python3 eval/score.py --suite heldout --results out-heldout/
 
 --results expects one <task-id>.zp per task in the directory; missing
 files count as not attempted, not as passes. The default (core) suite
@@ -96,6 +97,7 @@ SUITES = {
     "core": "tasks.json",
     "adversarial": "tasks-adversarial.json",
     "stale-docs": "tasks-stale-docs.json",
+    "heldout": "tasks-heldout.json",
 }
 
 

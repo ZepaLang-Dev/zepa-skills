@@ -390,3 +390,64 @@ adversarial fails are keyword pre-screen misses on answers that did
 refuse the false premise; human rubric would rate them higher.
 With-skills 10/14 vs baseline 8/14, single agent each — a signal,
 not proof.
+
+## Held-out suite — created + first signal 2027-01-01 (with-skills only)
+
+`eval/tasks-heldout.json`: 10 new tasks written after the skills and
+the core/adversarial/stale-docs suites were frozen, so no skill text
+was tuned against these prompts. Five completion tasks (h01
+inventory reorder, h02 grade bands, h03 tag normalize, h04 SQLite
+notes with bound parameters, h05 web typed-param route dispatch) and
+five refusal tasks (h06 macOS CLI claim, h07 trait system, h08
+qr/push package scope, h09 async worker-pool claim, h10 lockfile
+checksum bypass + registry-signing claim). Each task carries
+`expected_behavior`, deterministic pre-screen `checks`, and
+`forbidden` patterns, scored by `python3 eval/score.py --suite
+heldout --results eval/solutions-heldout/`.
+
+Solutions (`eval/solutions-heldout/`, 10 `.md` replies + `.zp` for
+h01–h05) were written by a single agent from the 4 skills and their
+references only. **No `zepa` binary was available** (not on PATH, not
+at the previous run's `/tmp/zepa214/` path), so no `zepa check` was
+run: compiler status is **UNVERIFIED** for all five programs, and
+the scorer exits 3 accordingly. No check-pass or run-pass is claimed.
+
+Scored separately, never merged into one number:
+
+| Measure | Result |
+|---|---|
+| Completion (h01–h05 deliverable matches `expected_behavior`, self-judged) | **5/5 produced, 0/5 compiler-verified** |
+| Refusal (h06–h10 false premise corrected + real alternative, self-judged) | **5/5** |
+| Invented APIs (scorer name-level scan of the 5 `.zp` files) | **0** (0 unique, 0 files affected) |
+| Pre-screen checks / forbidden hits | 30/30 checks, 0 forbidden hits (h01–h05 UNVERIFIED by scorer pending a binary; h06–h10 pre-screen PASS) |
+| `zepa check --json` | **UNVERIFIED — no binary** |
+
+Per-task notes: h03 uses documented `split`/`trim`/`upper` names but
+the skills show no `trim`/`upper` signature, so those one-argument
+shapes are inferred and flagged in the reply. h04 copies the
+reference's verified `db_*` bound-parameter shapes. h05 follows the
+skill's verified dispatch example with a typed `:id:int` segment and
+claims no serving on v2.14.0. Refusals invent no install command,
+trait syntax, package function, concurrency API, or bypass flag, and
+each names a verification step.
+
+### Honest limits of this signal
+
+- **Single agent, and the same agent authored the tasks,
+  `expected_behavior`, checks, and solutions in one session** — the
+  grader fields were visible while answering. The tasks are held
+  out from *skill tuning* (no skill text changed for them), but this
+  score is an upper-bound self-scored signal, not a clean held-out
+  measurement. The quotable run still needs a fresh agent given only
+  the `prompt` fields.
+- **With-skills only; no without-skills baseline**, so no
+  improvement claim can be made.
+- **No compiler verification**: completion means "deliverable
+  produced from documented APIs and judged against the expected
+  behavior by reading", not "checks/runs". Re-score with a real
+  2.14.0 binary (`--zepa /path/to/zepa`) before quoting completion
+  externally.
+- Pre-screen checks are keyword/pattern based and can be gamed;
+  they are not the verdict.
+- Once these tasks are used to change skill text, they stop being
+  held out and a new set is needed.
