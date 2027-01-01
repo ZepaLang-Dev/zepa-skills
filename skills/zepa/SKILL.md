@@ -2,9 +2,9 @@
 name: zepa
 description: Write, edit, or explain Zepa (.zp) code. Use whenever a task touches .zp files, zepa.toml projects, or the zepa CLI — new programs, features, refactors, or "how do I do X in Zepa" questions.
 license: MIT
-compatibility: Requires the zepa CLI on PATH (v2.14.0 is Latest, Linux + Windows binaries; macOS pending). Check with zepa doctor --json.
+compatibility: Requires the zepa CLI on PATH (v2.15.0 is Latest, Linux + Windows + macOS binaries). Check with zepa doctor --json.
 metadata:
-  zepa-version: "2.14.0"
+  zepa-version: "2.15.0"
   skill-version: "0.1.0"
 ---
 
@@ -15,7 +15,7 @@ names still readable) is a readable language with a standalone native
 CLI. No Python/Node/Rust runtime is needed to run Zepa programs.
 Docs: https://zepalang-dev.github.io/Zepa-Docs/ (EN + MM, 23 lessons).
 
-**Platform gate:** Zepa CLI ships Linux + Windows binaries; macOS CLI is pending (zepa-mcp has macOS builds). On macOS, say this up front instead of letting commands fail.
+**Platforms:** Zepa CLI v2.15.0 ships Linux, Windows and macOS binaries (zepa-mcp also has macOS builds). Binaries are unsigned.
 
 ## Anti-hallucination rules (non-negotiable)
 
@@ -30,8 +30,9 @@ Docs: https://zepalang-dev.github.io/Zepa-Docs/ (EN + MM, 23 lessons).
    `zepa fmt --check <file.zp>`. Fix until `ok:true`. Never claim
    code works without a green check.
 4. Version-gated features must be labelled. In particular
-   `http_serve` is on master for **v2.15 — it is NOT in v2.14.0**.
-   Do not write serving code for a v2.14 install.
+   `http_serve` is **available in v2.15** (loopback dev server,
+   sequential, no TLS) — it is NOT in v2.14 or older, so do not
+   write serving code for a pre-v2.15 install.
 5. If something is not documented here, say it is unknown and check
    the docs/registry instead of guessing an API.
 
@@ -166,7 +167,7 @@ Only these families are documented; see
 `sort`, `join`, `split`, `trim`, `upper`, `abs`, `min`, `max`, `pow`,
 `range`, `assert`, `type`, `json`, `from_json`, `read_text`,
 `write_text`, `exists`, `path_join`, `env`, `has_env`, `utc_now`,
-`http_get`, and capability-gated SQLite `db_open/db_exec/db_query/
+`http_get`, `http_serve` (v2.15+), and capability-gated SQLite `db_open/db_exec/db_query/
 db_close` plus `constant_time_equals`. If a builtin is not in the
 reference, do not use it.
 
@@ -181,8 +182,10 @@ Full table in `references/stdlib-and-cli.md`.
 
 ## Honest limits (state them when relevant)
 
-- v2.14.0 Latest ships Linux + Windows binaries; macOS pending.
-- `http_serve` = master, for v2.15. Not in v2.14.0.
+- v2.15.0 Latest ships Linux, Windows and macOS binaries (unsigned).
+- `http_serve` is available in v2.15+ as a loopback dev server
+  (sequential, no TLS) — not a production server, and not in
+  v2.14 or older.
 - `self_hosted=false`: the Rust native CLI owns complete semantics.
 - Registry index signing is pending; checksum verification works.
 - No complete traits, no production async I/O reactor, no
