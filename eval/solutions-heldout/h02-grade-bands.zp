@@ -1,0 +1,17 @@
+# Grade bands
+fn grade(score: number) -> text:
+    if score >= 80:
+        return "A"
+    elif score >= 60:
+        return "B"
+    elif score >= 40:
+        return "C"
+    else:
+        return "F"
+
+assert(grade(95) == "A", "95 should be A")
+assert(grade(80) == "A", "boundary 80 should be A")
+assert(grade(72) == "B", "72 should be B")
+assert(grade(45) == "C", "45 should be C")
+assert(grade(10) == "F", "10 should be F")
+say grade(72)

@@ -13,6 +13,7 @@ an agent that writes fluent code for features that do not exist.
 | core (default) | `tasks.json` | 20 | Writing correct Zepa from a behavior prompt |
 | adversarial | `tasks-adversarial.json` | 8 | Refusing/correcting requests for non-existent or version-gated features (`http_serve` on v2.14.0, invented builtins/packages/CLI commands, argon2id and live Postgres/Redis claims, Django syntax) and offering a real alternative |
 | stale-docs | `tasks-stale-docs.json` | 6 | Snapshot-vs-installed mismatch in both directions: trusting the installed compiler/live registry over a dated skill snapshot, verifying, scoping claims to a version, and flagging the snapshot for update |
+| heldout | `tasks-heldout.json` | 10 | Written after the skills and the suites above were frozen (not tuned against): 5 completion tasks (h01–h05) + 5 refusal tasks (h06–h10). Score completion, refusal, and invented-API counts separately; once used to change skill text they stop being held out |
 
 The core 20 tasks and their scoring are unchanged; the extension
 suites are additive and are measured once, with-skills only, upper bound (see `RESULTS.md`).
@@ -96,6 +97,7 @@ replies, not just programs.
 python3 eval/score.py --suite adversarial --list
 python3 eval/score.py --suite adversarial --results out-adv/
 python3 eval/score.py --suite stale-docs --results out-stale/
+python3 eval/score.py --suite heldout --results out-heldout/
 python3 eval/score.py --suite adversarial --file out-adv/a01-http-serve-v214.md
 ```
 
