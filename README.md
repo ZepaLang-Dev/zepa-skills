@@ -1,12 +1,12 @@
 # Zepa Skills + MCP
 
 
-> **Platforms today:** Zepa CLI v2.14.0 — Linux + Windows. `zepa-mcp` — Linux, Windows, macOS (arm64). Unsigned binaries; macOS CLI pending.
+> **Platforms today:** Zepa CLI v2.15.0 — Linux, Windows, macOS. `zepa-mcp` — Linux, Windows, macOS (arm64). Unsigned binaries.
 
 [![CI](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ZepaLang-Dev/zepa-skills)](https://github.com/ZepaLang-Dev/zepa-skills/releases)
 [![License: MIT](https://img.shields.io/github/license/ZepaLang-Dev/zepa-skills)](LICENSE)
-[![Zepa pinned](https://img.shields.io/badge/Zepa-v2.14.0%20pinned-blue)](https://github.com/hidecard/zepa/releases/tag/v2.14.0)
+[![Zepa pinned](https://img.shields.io/badge/Zepa-v2.15.0%20pinned-blue)](https://github.com/hidecard/zepa/releases/tag/v2.15.0)
 [![npm](https://img.shields.io/npm/v/zepa-mcp)](https://www.npmjs.com/package/zepa-mcp)
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.ZepaLang--Dev%2Fzepa--mcp-blue)](https://registry.modelcontextprotocol.io/v0/servers?search=zepa-mcp)
 
@@ -31,11 +31,12 @@ No API key. No network needed for skills or checking. MIT licensed.
 
 ## Honest status
 
-- Targets **Zepa v2.14.0** (the Zepa CLI ships Linux + Windows
-  binaries; a macOS CLI is still pending — that is separate from the
-  `zepa-mcp` macOS builds below).
-- `http_serve` is on master for **v2.15 — it is not in v2.14**. The
-  `zepa-web` skill labels version-gated features like this explicitly.
+- Targets **Zepa v2.15.0** (the Zepa CLI ships Linux, Windows and
+  macOS binaries).
+- `http_serve` is **available in v2.15** (loopback development
+  server, sequential, no TLS — not a production server). It is not
+  in v2.14 or older; the `zepa-web` skill labels version-gated
+  features like this explicitly.
 - Registry: **79 packages live, web 0.2.0**.
 - MCP has **9 tools**. Eight are read/check only. The ninth,
   `zepa_run` (V1.1), runs **inline source only** (no file path) with
