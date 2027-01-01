@@ -27,7 +27,7 @@ current pin -- review them by hand on a bump):
   - eval/RESULTS.md, eval/solutions-*/, eval/results-*/ and
     examples/README.md: what was measured/verified on a past version.
   - Version-gated prose in skills/README ("http_serve is not in
-    v2.14.0, master for v2.15"): on a bump the *meaning* changes, so
+    vX, master for vY"): on a bump the *meaning* changes, so
     a human must re-scope these claims, not a regex.
   - .github/workflows/release.yml release notes: written per release.
   - eval/tasks-stale-docs.json: its target field describes a
@@ -35,9 +35,10 @@ current pin -- review them by hand on a bump):
   - docs/doctor.html, docs/eval-leaderboard.html: version-choice /
     measured-results pages; update by hand.
   - Generated files: dist-formats/ (tools/export_formats.py) and
-    mcp/data/docs.json + examples.json
-    (tools/generate_docs_snapshot.py) derive the version from the
-    skills -- regenerate them after a bump, never hand-edit.
+    mcp/data/docs.json (tools/generate_docs_snapshot.py) derive
+    the version from the skills -- regenerate them after a bump,
+    never hand-edit. mcp/data/examples.json is hand-curated:
+    update its zepa_version/note by hand on a bump.
   - readme-link-patch/: a frozen patch against another repo.
 
 Exit codes: 0 ok/in-sync, 1 drift or a pin site did not match,
