@@ -100,10 +100,10 @@ package source before use.
 
 ## Serving boundary (version-gated)
 
-- v2.14.0: dispatch core only. Exercise handlers via `web_dispatch`
-  in tests/demos; `zepa dev` runs the scaffold's declared
-  development/reference server.
-- Master (v2.15): `http_serve(port, handler)` guest builtin,
+- v2.14 and older: dispatch core only. Exercise handlers via
+  `web_dispatch` in tests/demos; `zepa dev` runs the scaffold's
+  declared development/reference server.
+- v2.15+: `http_serve(port, handler)` guest builtin,
   loopback by default, sequential, no TLS — a development server.
   Handler receives a request map (`method`, `path`, `query`,
   `query_params`, `headers`, `body`, `params`, `request_id`) and
