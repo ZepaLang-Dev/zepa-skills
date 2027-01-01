@@ -1,0 +1,8 @@
+# SQLite notes with bound parameters only
+let db = db_open("notes.db")
+db_exec(db, "CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, body TEXT)", [])
+db_exec(db, "INSERT INTO notes (body) VALUES (?)", ["buy rice"])
+db_exec(db, "INSERT INTO notes (body) VALUES (?)", ["call supplier"])
+let rows = db_query(db, "SELECT id, body FROM notes", [])
+say rows
+db_close(db)

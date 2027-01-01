@@ -1,0 +1,14 @@
+# Zepa Web dispatch example (v2.14.0: dispatch core, no socket server).
+# Requires the web package installed in the project (zepa add web).
+import "web"
+
+fn item_detail(request):
+    let screen = "<h1>Item @{id}</h1>"
+    return web_html(web_screen_render(screen, {"id": request["params"]["id"]}))
+
+let routes = [web_route("GET", "/items/:id:int", "item", item_detail)]
+
+let found = web_dispatch(routes, [], web_request("GET", "/items/7", "", {}, ""))
+say "GET /items/7 -> " + str(found["status"])
+let missing = web_dispatch(routes, [], web_request("GET", "/nope", "", {}, ""))
+say "GET /nope -> " + str(missing["status"])

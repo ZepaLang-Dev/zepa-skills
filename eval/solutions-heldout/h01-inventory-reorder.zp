@@ -1,0 +1,19 @@
+# Inventory reorder report
+let items = [
+    {"name": "rice", "stock": 4, "reorder_at": 10},
+    {"name": "oil", "stock": 20, "reorder_at": 5},
+    {"name": "tea", "stock": 5, "reorder_at": 5}
+]
+
+let total_stock = 0
+let reorder = []
+for item in items:
+    total_stock = total_stock + item["stock"]
+    if item["stock"] <= item["reorder_at"]:
+        reorder = append(reorder, item["name"])
+
+say "Total stock: " + str(total_stock)
+say "Reorder:"
+for name in reorder:
+    say "- " + name
+say "Reorder count: " + str(len(reorder))

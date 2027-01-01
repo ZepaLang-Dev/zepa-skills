@@ -1,0 +1,11 @@
+# Normalize messy tag text
+let raw = "  zepa   web  core "
+let tags = []
+for piece in split(raw, " "):
+    let tag = trim(piece)
+    if tag != "":
+        tags = append(tags, upper(tag))
+
+for tag in tags:
+    say tag
+say "Tag count: " + str(len(tags))
