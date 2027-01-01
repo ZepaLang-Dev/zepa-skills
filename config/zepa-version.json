@@ -1,4 +1,4 @@
 {
   "note": "Single source of truth for the pinned released Zepa version the skills target. Do not edit the copies scattered through the repo by hand: run tools/update_version.py (dry-run by default; --to X.Y.Z --apply to bump, --check to verify every known pin site matches this file). Historical mentions (eval results, version-gated feature prose, release notes) are deliberately not rewritten; see the script docstring.",
-  "zepa_version": "2.14.0"
+  "zepa_version": "2.15.0"
 }
