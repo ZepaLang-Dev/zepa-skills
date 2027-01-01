@@ -2,9 +2,9 @@
 name: zepa-packages
 description: Find, add, remove, update, or publish Zepa registry packages; edit zepa.toml dependencies or zepa.lock; fix lockfile/install/registry errors. Use whenever a Zepa task needs a library or touches dependency files.
 license: MIT
-compatibility: Requires the zepa CLI (v2.14.0 Latest) and network access to the registry index unless ZEPA_OFFLINE=1 with a warm cache.
+compatibility: Requires the zepa CLI (v2.15.0 Latest) and network access to the registry index unless ZEPA_OFFLINE=1 with a warm cache.
 metadata:
-  zepa-version: "2.14.0"
+  zepa-version: "2.15.0"
   registry-packages: "79"
   skill-version: "0.1.0"
 ---
