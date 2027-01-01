@@ -2,7 +2,7 @@
 
 Grounded in the Zepa repo language guide (`docs/LEARN_ZEPA_EN.md`),
 README, `docs/CLI_CHECK_JSON_EN.md`, and `docs/AI_AGENT_TOOLS_EN.md`.
-Describes the v2.14.0 line unless labelled otherwise. If a name is
+Describes the v2.15.0 line unless labelled otherwise. If a name is
 not listed here, treat it as non-existent until the live docs say
 otherwise: https://zepalang-dev.github.io/Zepa-Docs/
 
@@ -30,8 +30,9 @@ Environment/time: `has_env`, `env`, `utc_now`, `sleep`,
 examples.) Never expose secrets in logs or diagnostics.
 
 HTTP/process: `http_get` (bounded capability; validate destination,
-handle non-success). `http_serve` exists on master for v2.15 only —
-NOT in v2.14.0. Do not use it against a v2.14 install.
+handle non-success). `http_serve(port, handler)` is available in
+v2.15+ (loopback dev server, sequential, no TLS) — NOT in v2.14
+or older. Do not use it against a pre-v2.15 install.
 
 Database (capability-gated, workspace-confined SQLite; shapes from
 the repo `rest-api-sqlite-jwt` example, check+run verified on
