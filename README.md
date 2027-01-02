@@ -1,7 +1,7 @@
 # Zepa Skills + MCP
 
 
-> **Platforms today:** Zepa CLI v2.15.0 — Linux, Windows, macOS. `zepa-mcp` — Linux, Windows, macOS (arm64). Unsigned binaries.
+> **Platforms today:** Zepa CLI v2.15.0 — Linux, Windows, macOS. `zepa-mcp` — Linux, Windows, macOS (arm64/x86_64, macOS best-effort). Unsigned binaries.
 
 [![CI](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ZepaLang-Dev/zepa-skills)](https://github.com/ZepaLang-Dev/zepa-skills/releases)
@@ -87,7 +87,8 @@ Then just ask your agent to write Zepa. The `description` in each
 ## Install the MCP server
 
 Via npm (downloads the matching release binary, SHA256-verified;
-Linux/Windows x64 and macOS arm64/x86_64 from v0.3.0 — macOS builds
+Linux/Windows x64 and macOS arm64/x86_64 (the Intel build is
+cross-compiled on an arm64 runner) — macOS builds
 are best-effort and may be absent from a release if a runner was
 unavailable, in which case the launcher says so clearly):
 

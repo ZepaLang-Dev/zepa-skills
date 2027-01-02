@@ -1,7 +1,7 @@
 # Zepa Skills + MCP
 
 
-> **Platform:** Zepa CLI v2.15.0 — Linux, Windows, macOS. `zepa-mcp` — Linux, Windows, macOS (arm64). Unsigned.
+> **Platform:** Zepa CLI v2.15.0 — Linux, Windows, macOS. `zepa-mcp` — Linux, Windows, macOS (arm64/x86_64, macOS best-effort). Unsigned.
 
 သင့် AI coding agent ကို [Zepa](https://github.com/hidecard/zepa) အစစ်
 သင်ပေးပြီး compiler အစစ်နဲ့ ကိုယ်တိုင် စစ်ခိုင်းပါ။
@@ -81,7 +81,8 @@ trigger ဖြစ်ပြီး အသေးစိတ်က `references/` က�
 ## MCP server install လုပ်နည်း
 
 npm နဲ့ (release binary ကို SHA256 စစ်ပြီး download လုပ်တယ်;
-Linux/Windows x64 နဲ့ v0.3.0 ကစပြီး macOS arm64/x86_64 — macOS
+Linux/Windows x64 နဲ့ macOS arm64/x86_64 (Intel build က arm64
+runner ကနေ cross-compile လုပ်တယ်) — macOS
 build က best-effort ပါ၊ runner မရရင် release မှာ မပါနိုင်ဘူး၊
 အဲဒီအခါ launcher က ရှင်းရှင်းလင်းလင်း error ပြတယ်):
 
