@@ -1,7 +1,7 @@
 # Zepa Skills + MCP
 
 
-> **Platforms today:** Zepa CLI v2.15.0 — Linux, Windows, macOS. `zepa-mcp` — Linux, Windows, macOS (arm64/x86_64, macOS best-effort). Unsigned binaries.
+> **Platforms today:** Zepa CLI v2.15.0 — Linux, Windows (macOS pending). `zepa-mcp` v0.3.1 — Linux, Windows, macOS arm64 (no macOS x86_64). Unsigned binaries.
 
 [![CI](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/ZepaLang-Dev/zepa-skills/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ZepaLang-Dev/zepa-skills)](https://github.com/ZepaLang-Dev/zepa-skills/releases)
@@ -31,13 +31,13 @@ No API key. No network needed for skills or checking. MIT licensed.
 
 ## Honest status
 
-- Targets **Zepa v2.15.0** (the Zepa CLI ships Linux, Windows and
-  macOS binaries).
+- Targets **Zepa v2.15.0** (the Zepa CLI ships Linux and Windows binaries; macOS pending —
+  no macOS archive in v2.15).
 - `http_serve` is **available in v2.15** (loopback development
   server, sequential, no TLS — not a production server). It is not
   in v2.14 or older; the `zepa-web` skill labels version-gated
   features like this explicitly.
-- Registry: **79 packages live, web 0.2.0**.
+- Registry: **79 packages live, web 0.3.0** (needs Zepa >= 2.15), **auth 0.2.0** (Argon2id).
 - MCP has **9 tools**. Eight are read/check only. The ninth,
   `zepa_run` (V1.1), runs **inline source only** (no file path) with
   the real CLI under `ZEPA_UNTRUSTED=1` + `ZEPA_OFFLINE=1`: the Zepa
@@ -87,7 +87,7 @@ Then just ask your agent to write Zepa. The `description` in each
 ## Install the MCP server
 
 Via npm (downloads the matching release binary, SHA256-verified;
-Linux/Windows x64 and macOS arm64/x86_64 (the Intel build is
+Linux/Windows x64 and macOS arm64 (no macOS x86_64) (the Intel build is
 cross-compiled on an arm64 runner) — macOS builds
 are best-effort and may be absent from a release if a runner was
 unavailable, in which case the launcher says so clearly):
