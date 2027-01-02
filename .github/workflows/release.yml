@@ -24,35 +24,73 @@ jobs:
         include:
           - os: ubuntu-latest
             target: linux-x86_64
+            rust_target: ""
             bin: zepa-mcp
             optional: false
           - os: windows-latest
             target: windows-x86_64
+            rust_target: ""
             bin: zepa-mcp.exe
             optional: false
           # macOS is best-effort (issue #1): runner availability/billing
           # must not block a Linux+Windows release. optional: true makes
-          # only these two jobs continue-on-error; Linux/Windows failures
-          # still fail the workflow.
+          # only the macOS jobs continue-on-error; Linux/Windows failures
+          # still fail the workflow. macos-latest is an arm64 runner, so
+          # the Intel build is cross-compiled for x86_64-apple-darwin
+          # (asset name macos-x86_64, matching the npm launcher).
           - os: macos-latest
             target: macos-arm64
+            rust_target: ""
+            bin: zepa-mcp
+            optional: true
+          - os: macos-latest
+            target: macos-x86_64
+            rust_target: x86_64-apple-darwin
             bin: zepa-mcp
             optional: true
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.optional || false }}
     steps:
       - uses: actions/checkout@v4
+      - name: Install Rust cross-compile target
+        if: matrix.rust_target != ''
+        shell: bash
+        run: rustup target add "${{ matrix.rust_target }}"
       - name: Build zepa-mcp (release)
         shell: bash
-        run: cargo build --release --manifest-path mcp/Cargo.toml
+        run: |
+          if [ -n "${{ matrix.rust_target }}" ]; then
+            cargo build --release --manifest-path mcp/Cargo.toml \
+              --target "${{ matrix.rust_target }}"
+          else
+            cargo build --release --manifest-path mcp/Cargo.toml
+          fi
       - name: Test zepa-mcp
         shell: bash
-        run: cargo test --manifest-path mcp/Cargo.toml
+        run: |
+          if [ -n "${{ matrix.rust_target }}" ]; then
+            # Cross-compiled (Intel binary on an arm64 runner): compile
+            # the tests for the target, but do not execute them -- that
+            # would need Rosetta/an Intel Mac. The native macos-arm64
+            # job runs the same test suite on macOS.
+            cargo test --no-run --manifest-path mcp/Cargo.toml \
+              --target "${{ matrix.rust_target }}"
+          else
+            cargo test --manifest-path mcp/Cargo.toml
+          fi
       - name: Package binary
         shell: bash
         run: |
           mkdir -p dist
-          cp "mcp/target/release/${{ matrix.bin }}" "dist/"
+          if [ -n "${{ matrix.rust_target }}" ]; then
+            src="mcp/target/${{ matrix.rust_target }}/release/${{ matrix.bin }}"
+            # Never ship a wrong-arch binary under the x86_64 name.
+            file "$src"
+            file "$src" | grep -q "x86_64"
+          else
+            src="mcp/target/release/${{ matrix.bin }}"
+          fi
+          cp "$src" "dist/"
           cp LICENSE README.md dist/
           python3 - <<'PY'
           import shutil, os
@@ -107,7 +145,7 @@ jobs:
           - Targets Zepa **v2.15.0**. The Zepa CLI ships Linux, Windows and macOS binaries; `http_serve` is available in v2.15 (loopback dev server, no TLS; not in v2.14 or older) — skills say so.
           - Measured eval was on the released Zepa v2.14.0 binary (19/20 PASS, invented APIs: 0); the docs-drift CI gate checks skill blocks + examples + eval results against the pinned v2.15.0 binary on Linux+Windows. The bundled MCP docs snapshot is generated from `skills/` by `tools/generate_docs_snapshot.py` (CI fails if it drifts).
           - Binaries are unsigned. Verify downloads with `SHA256SUMS.txt`.
-          - macOS `zepa-mcp` builds (arm64 + x86_64) are attempted in this release but are best-effort: if a macOS runner is unavailable, that asset may be absent from this release — check the asset list / `SHA256SUMS.txt` before relying on it. macOS binaries are unsigned and not notarized; on first run Gatekeeper may block them — if so, run `xattr -d com.apple.quarantine ./zepa-mcp` on the extracted binary. The npm launcher reports a clear error if the macOS asset is missing.
+          - macOS `zepa-mcp` builds (arm64 native + x86_64 cross-compiled on an arm64 runner) are attempted in this release but are best-effort: if a macOS runner is unavailable, that asset may be absent from this release — check the asset list / `SHA256SUMS.txt` before relying on it. macOS binaries are unsigned and not notarized; on first run Gatekeeper may block them — if so, run `xattr -d com.apple.quarantine ./zepa-mcp` on the extracted binary. The npm launcher reports a clear error if the macOS asset is missing.
           EOF
           gh release create "$TAG" --target "$GITHUB_SHA" artifacts/*.zip artifacts/SHA256SUMS.txt \
             --title "Zepa Skills + MCP $TAG" \
