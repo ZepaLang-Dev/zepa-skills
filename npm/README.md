@@ -37,8 +37,9 @@ entry looks like this):
   `zepa fmt/lint --json`). Install Zepa from
   <https://github.com/hidecard/zepa/releases>, or set `ZEPA_BIN` to the
   binary's full path. Check your setup with `zepa doctor --json`.
-- Linux x86_64, Windows x86_64, or macOS arm64 / x86_64 (macOS from
-  v0.3.0). macOS builds are best-effort: if a macOS runner was
+- Linux x86_64, Windows x86_64, or macOS arm64 / x86_64 (the Intel
+  build is cross-compiled on an arm64 runner). macOS builds are
+  best-effort: if a macOS runner was
   unavailable, that asset may be absent from the release and the
   launcher exits with a clear HTTP 404 error naming the missing asset.
   In that case build from source (below) and point `ZEPA_MCP_BIN` at
@@ -85,9 +86,9 @@ Environment variables:
   dir, scrubbed env, hard timeout, capped output). That is the
   runtime's capability gate, **not an OS sandbox** — only run code you
   would run through the CLI yourself.
-- macOS arm64/x86_64 binaries are attempted from v0.3.0 but are
-  best-effort (may be absent if a runner was unavailable), unsigned
-  and not notarized. No Linux/Windows ARM binary yet.
+- macOS arm64/x86_64 binaries are attempted (x86_64 cross-compiled)
+  but are best-effort (may be absent if a runner was unavailable),
+  unsigned and not notarized. No Linux/Windows ARM binary yet.
 
 ## Build from source / skills
 
